@@ -1,0 +1,3 @@
+# CO-CHG — Vista general, 14/12/2026
+
+Solo Vista general: resumen ejecutivo compacto con fondo negro, viñetas y jerarquía; tabla neutra con flecha verde; ficha comercial con 27 campos fijos (11 TV, 7 permanencia, 9 requisitos) incluso sin ficha. Sin información para ausencias; limpieza conservadora de instrucciones editoriales en presentación, sin editar fuente 30_CONSOL_FICHAS. Se conserva enlace a ficha. Tokens VIS-021 prevalecen sobre fondos históricos VIS-115. No se cambian cálculos, filtros, permisos, datos, comparador ni otras vistas. Pendiente QA autenticado y conciliación semántica de fuentes mixtas.

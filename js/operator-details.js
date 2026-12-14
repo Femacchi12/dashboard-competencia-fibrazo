@@ -155,8 +155,28 @@
   }
 
   // Show normalized research as supplemental operator detail, without invented values.
+  // General view: preserve raw source; suppress editorial instructions in display only.
+  function commercialValue(label,raw){
+    let v=clean(raw);
+    if(!v||/^(n\/?d|n\/?a|sin dato|no informado|no documentado|pendiente)[. ]*$/i.test(v))return "Sin información";
+    if(/^(ver|consultar|revisar) (la |el )?(imagen|archivo|fuente|ficha|evidencia)/i.test(v))return "Sin información";
+    if(/^(a |según |por )?criterio (de )?edu\b/i.test(v))return "Sin información";
+    if(label==="Costo mensual adicional de TV (COP)"&&/^La TV está contemplada en el precio mensual/i.test(v))return "Incluida en el precio del combo";
+    if(label==="Cláusula de permanencia (sí / no)"&&/^Instalación:/i.test(v)){
+      const m=v.match(/Permanencia:\s*([^.;]+)/i);if(m)v=m[1].trim();else return "Sin información";
+    }
+    if(label==="Instalación / afiliación y costo"&&/^Instalación:/i.test(v)&&/\. Permanencia:/i.test(v)){
+      const detail=v.match(/Detalle:\s*(.+)$/i);
+      // Keep substantive qualifications; do not turn a conditional installation into a free one.
+      v=v.split(/\. Permanencia:/i)[0]+(detail&&!/^(Condiciones no informadas|sin permanencia\.?$)/i.test(detail[1])?" · "+detail[1]:"");
+    }
+    v=v.replace(/\s*;\s*sin suponer inclusión\b/gi,"").replace(/\s*;\s*verificar vigencia\b/gi,"").replace(/\s*\(mensaje E\d+\)/gi,"").replace(/\s*\(E\d+\)/gi,"").replace(/\s+según mensaje E\d+/gi,"").replace(/\s*;?\s*a criterio de Edu\b[^.;]*/gi,"").trim();
+    return !v||/^(N\/?D|No documentado para esta cotización\.?|Condiciones no informadas en fuente\.?|No informado\.?|Por confirmar\.?)$/i.test(v)?"Sin información":v;
+  }
   function researchDetailsHtml(record){
-    if(!record) return "";
+    const general=state.analysisView==="general";
+    if(!record&&!general) return "";
+    record=record||{};
     const sections=[
       ["Televisión y entretenimiento",[
         "TV ofrecida / incluida","Tipo de televisión y medio de transmisión","Parrilla / canales",
@@ -179,23 +199,23 @@
     let out='<details class="fz-research-card" open><summary>Información comercial completa <span>TV · Permanencia · Inscripción · Condiciones</span></summary>';
     let nonempty=0;
     for(const [heading,fields] of sections){
-      const items=fields.map(label=>[label,clean(record[label])]).filter(([,value])=>value);
+      const items=fields.map(label=>[label,general?commercialValue(label,record[label]):clean(record[label])]).filter(([,value])=>general||value);
       if(!items.length) continue;
-      nonempty+=items.length;
+      nonempty+=items.filter(([,v])=>v!=="Sin información").length;
       out+='<section class="fz-research-section"><h4>'+escapeHtml(heading)+'</h4><dl>';
       const wideFields=new Set(["Parrilla / canales","Fórmula de cobro / condiciones de retiro",
         "Requisitos de inscripción","Requisitos técnicos / cobertura","Beneficios y TV",
         "Promociones / descuentos","Cobertura / barrios","Instalación / afiliación y costo",
         "Cláusula de permanencia (sí / no)"]);
       for(const [label,value] of items){
-        const cls=wideFields.has(label)?"fz-research-field wide":"fz-research-field";
+        const cls=(general?"fz-research-field"+(value==="Sin información"?" missing":""):(wideFields.has(label)?"fz-research-field wide":"fz-research-field"));
         out+='<div class="'+cls+'"><dt>'+escapeHtml(label)+'</dt><dd>'+escapeHtml(value).replace(/\n/g,"<br>")+'</dd></div>';
       }
       out+='</dl></section>';
     }
     const url=safeUrl(clean(record.URL_Ficha_Base),"Sitio_Web");
     if(url)out+='<div class="fz-research-source"><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Consultar ficha consolidada ↗</a></div>';
-    if(!nonempty) out+='<p class="fz-research-empty">Sin condiciones adicionales documentadas para este operador.</p>';
+    if(!nonempty&&!general) out+='<p class="fz-research-empty">Sin condiciones adicionales documentadas para este operador.</p>';
     return out+'</details>';
   }
 
