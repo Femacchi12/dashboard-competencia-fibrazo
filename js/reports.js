@@ -77,6 +77,7 @@
     };
     // Public operator websites, transcribed from the city competition records.
     const operatorSites=Object.freeze({
+      "B-Group": "https://bgrouping.net.co/",
       "Cable Éxito": "https://cableexito.com.co/afiliate.php",
       "Super Cable/Hogar Net": "https://www.supercable.com.co/",
       "Conexión Digital": "https://www.conexiondigital.co/",
