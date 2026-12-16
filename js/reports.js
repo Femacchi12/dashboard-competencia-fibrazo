@@ -67,7 +67,7 @@
       const line=String(d||'');
       if(!line.startsWith('Instalación / afiliación: ')){
         const value=line.split(/\s+·\s+/).filter(x=>!/(?:\bno informad[oa]s?\b|\bsin valor informado\b)\.?$/i.test(x.trim())).join(' · ').trim();
-        return value?'<p>'+esc(value)+'</p>':'';
+        return value?'<p>'+(operator==='B-Group'?value.split(/\s+·\s+/).map(esc).join('<br>'):esc(value))+'</p>':'';
       }
       const fields=line.split(' | ');
       const labels=['Instalación / afiliación','Reconexión','Permanencia'];
@@ -124,6 +124,13 @@
         else if(tag==='note')notes.push(r);
       }
       if(!blocks.length)throw Error('REPORT_MATRIX_EMPTY');
+      if(section.name==='Cartagena'){
+        const bg=blocks.findIndex(b=>b.name==='B-Group');
+        if(bg>=0&&blocks.some(b=>b.name==='TVC')){
+          const [card]=blocks.splice(bg,1);
+          blocks.splice(blocks.findIndex(b=>b.name==='TVC')+1,0,card);
+        }
+      }
       const cards=blocks.map(b=>{const details=b.details.map(d=>detailMarkup(d,b.name)).join('');return '<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+operatorHeading(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(details?'<div class="cut-matrix-footer">'+details+'</div>':'')+'</article>';}).join('');
       const smallISPs=[],otherNotes=[];
       for(const note of notes){
