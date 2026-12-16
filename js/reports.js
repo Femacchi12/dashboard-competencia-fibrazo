@@ -1,7 +1,7 @@
 (()=>{
   'use strict';
   const host=document.getElementById('report-content');
-  let activeKey='villavicencio',loadedKey=null,loadingKey=null,requestNumber=0,loadedUser=null,authObserved=false,chart=null,priceChart=null,scatterChart=null;
+  let activeKey=(new URLSearchParams(location.search).get('report')==='caribe-202612'?'caribe-202612':'villavicencio'),loadedKey=null,loadingKey=null,requestNumber=0,loadedUser=null,authObserved=false,chart=null,priceChart=null,scatterChart=null;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const p=s=>'<p>'+esc(s)+'</p>';
   function extract(content){
@@ -53,14 +53,28 @@
     const expected=['Nacionales','Barranquilla','Cartagena','Sincelejo','Montería'];
     const sections=expected.map(name=>(data.sections||[]).find(s=>s.name===name));
     if(sections.some(s=>!s||!Array.isArray(s.rows)||s.rows.length<4))throw Error('REPORT_INCOMPLETE');
+    const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
+    const noteMarkup=notes=>'<div class="report-cut-notes">'+notes.map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+'</div>';
     const table=(section)=>{
-      const rows=section.rows,headers=rows[2]||[];
-      const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
-      const body=rows.slice(3).filter(r=>r[0]&&!isNote(r));
-      const notes=rows.slice(3).filter(r=>r[0]&&isNote(r));
-      return '<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(section.name)+'</h2><div class="report-table-scroll" style="max-height:none"><table><thead><tr>'+headers.slice(0,4).map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+Array.from({length:4},(_,j)=>j===0?'<th scope="row" style="font-weight:600">'+esc(r[j]||'—')+'</th>':'<td style="white-space:pre-line">'+esc(r[j]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="report-cut-notes">'+notes.filter(r=>!String(r[0]).startsWith('FUENTE')).map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+notes.filter(r=>String(r[0]).startsWith('FUENTE')).map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+'</div></section>';
+      const rows=section.rows,header='<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(section.name)+'</h2>';
+      if(section.name==='Nacionales'||!rows.some(r=>r[7]==='operator')){
+        const headers=rows[2]||[],body=rows.slice(3).filter(r=>r[0]&&!isNote(r)),notes=rows.slice(3).filter(r=>r[0]&&isNote(r));
+        return header+'<div class="report-table-scroll" style="max-height:none"><table><thead><tr>'+headers.slice(0,4).map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+Array.from({length:4},(_,j)=>j===0?'<th scope="row" style="font-weight:600">'+esc(r[j]||'—')+'</th>':'<td style="white-space:pre-line">'+esc(r[j]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+noteMarkup(notes)+'</section>';
+      }
+      const blocks=[],notes=[];let current=null;
+      for(const r of rows.slice(2)){
+        const tag=r[7];
+        if(tag==='operator'){current={name:r[0],headers:[],prices:[],details:[]};blocks.push(current);}
+        else if(tag==='header'&&current)current.headers=r.slice(0,7).filter(Boolean);
+        else if((tag==='price'||tag==='price_alt')&&current)current.prices.push(r.slice(0,current.headers.length));
+        else if(tag==='detail'&&current)current.details.push(r[0]);
+        else if(tag==='note')notes.push(r);
+      }
+      if(!blocks.length)throw Error('REPORT_MATRIX_EMPTY');
+      const cards=blocks.map(b=>'<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+esc(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(b.details.length?'<div class="cut-matrix-footer">'+b.details.map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'')+'</article>').join('');
+      return header+'<div class="cut-matrix-grid">'+cards+'</div>'+noteMarkup(notes)+'</section>';
     };
-    host.innerHTML='<header class="report-heading"><span>RELEVAMIENTOS · REGIÓN CARIBE</span><h1>Competencia fija</h1><p>Planes, precios y servicios adicionales por ciudad.</p><div class="report-meta"><b>Corte diciembre 2026</b><span>4 ciudades</span><span>Lectura ejecutiva</span></div></header>'+
+    host.innerHTML='<header class="report-heading"><span>RELEVAMIENTOS · REGIÓN CARIBE</span><h1>Competencia fija</h1><p>Planes, precios y servicios adicionales por ciudad.</p><div class="report-meta"><b>Corte diciembre 2026</b><span>4 ciudades</span><span>Lectura ejecutiva</span><a class="cut-share-link" href="https://femacchi12.github.io/dashboard-competencia-fibrazo/?report=caribe-202612">Enlace directo ↗</a></div></header>'+
       '<section class="report-callout"><span>ALCANCE</span><h2>Oferta competitiva documentada</h2><p>Referencias de precios mensuales. Las ofertas varían por dirección, tecnología, estrato y promoción; no representan la totalidad del mercado.</p></section>'+
       '<nav class="product-nav" aria-label="Ciudades del informe" style="display:flex;flex-wrap:wrap;gap:6px">'+sections.map((s,i)=>'<button type="button" data-cut-city="'+esc(s.name)+'" aria-pressed="'+String(i===0)+'"'+(i===0?' aria-current="page"':'')+'>'+esc(s.name)+'</button>').join('')+'</nav>'+
       sections.map(table).join('')+'<section class="report-block report-limit"><h2>Fuente y alcance</h2><p>Relevamiento comercial FIBRAZO; los importes no constituyen cotizaciones vigentes ni garantías de cobertura. Fuente corporativa de diciembre de 2026.</p><a href="https://docs.google.com/spreadsheets/d/19_VYQ8T7hFcEBJXDk1dcCaym0uc4GMWmsdkjH55ALA8/edit" target="_blank" rel="noopener noreferrer">Abrir consolidado corporativo ↗</a></section>';
