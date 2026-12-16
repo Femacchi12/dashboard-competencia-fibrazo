@@ -56,7 +56,7 @@
     const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
     const noteMarkup=notes=>'<div class="report-cut-notes">'+notes.map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+'</div>';
     // Hide missing evidence in the executive presentation, retaining it in the source.
-    const cleanDetail=value=>String(value||'').replace(/\s*Plazo y valor no informados\.?$/i,'').split(/\s*;\s*|\s+·\s+/).map(x=>x.trim()).filter(Boolean).filter(x=>!/(?:\bno informad[oa]s?\b|\bsin valor informado\b)\.?$/i.test(x)).join('; ');
+    const cleanDetail=value=>String(value||'').replace(/\s*\(fórmula exacta por confirmar\)/gi,'').replace(/\s*Plazo y valor no informados\.?$/i,'').split(/\s*;\s*|\s+·\s+/).map(x=>x.trim()).filter(Boolean).filter(x=>!/(?:\bno informad[oa]s?\b|\bsin valor informado\b)\.?$/i.test(x)).join('; ');
     const detailMarkup=(d,operator)=>{
       const line=String(d||'');
       if(!line.startsWith('Instalación / afiliación: ')){
