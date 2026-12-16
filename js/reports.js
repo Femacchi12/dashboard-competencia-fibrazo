@@ -1,7 +1,7 @@
 (()=>{
   'use strict';
   const host=document.getElementById('report-content');
-  let loaded=false,loading=false,chart=null,priceChart=null,scatterChart=null;
+  let activeKey='villavicencio',loadedKey=null,loadingKey=null,requestNumber=0,loadedUser=null,authObserved=false,chart=null,priceChart=null,scatterChart=null;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const p=s=>'<p>'+esc(s)+'</p>';
   function extract(content){
@@ -45,23 +45,69 @@
     if(stat&&window.Chart){if(chart)chart.destroy();chart=new Chart(document.getElementById('report-permanence'),{type:'bar',data:{labels:['Sin permanencia','Con permanencia','Mixta','Sin dato'],datasets:[{label:'ISP locales',data:stat.values,backgroundColor:['#16a46f','#4582ce','#e3a24c','#a0aaa5'],borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:true}},scales:{x:{beginAtZero:true,grid,ticks:{precision:0,color:tickColor,font:axisFont}},y:{grid:{display:false},ticks:{color:tickColor,font:axisFont,autoSkip:false}}}}});}
     if(parsed.prices.length&&window.Chart){if(priceChart)priceChart.destroy();const offers=parsed.prices.filter(r=>r.price!==null);priceChart=new Chart(document.getElementById('report-prices'),{type:'bar',data:{labels:offers.map(r=>r.name),datasets:[{label:'Menor tarifa · COP',data:offers.map(r=>r.price),backgroundColor:'#16a46f',borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid,ticks:{color:tickColor,font:axisFont,callback:v=>'$'+Number(v).toLocaleString('es-CO')}},y:{grid:{display:false},ticks:{color:tickColor,font:axisFont,autoSkip:false}}}}});}
   }
-  async function show(){
-    if(loaded||loading)return;
-    const user=window.firebase?.auth()?.currentUser;if(!user){host.textContent='Inicia sesión para consultar el informe.';return;}
-    loading=true;host.innerHTML='<p role="status">Cargando el informe desde la fuente corporativa…</p>';
+  function clearCharts(){
+    for(const instance of [chart,priceChart,scatterChart])if(instance)instance.destroy();
+    chart=priceChart=scatterChart=null;
+  }
+  function renderCompetition(data){
+    const expected=['Nacionales','Barranquilla','Cartagena','Sincelejo','Montería'];
+    const sections=expected.map(name=>(data.sections||[]).find(s=>s.name===name));
+    if(sections.some(s=>!s||!Array.isArray(s.rows)||s.rows.length<4))throw Error('REPORT_INCOMPLETE');
+    const table=(section)=>{
+      const rows=section.rows,headers=rows[2]||[];
+      const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
+      const body=rows.slice(3).filter(r=>r[0]&&!isNote(r));
+      const notes=rows.slice(3).filter(r=>r[0]&&isNote(r));
+      return '<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(section.name)+'</h2><div class="report-table-scroll" style="max-height:none"><table><thead><tr>'+headers.slice(0,4).map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+Array.from({length:4},(_,j)=>j===0?'<th scope="row" style="font-weight:600">'+esc(r[j]||'—')+'</th>':'<td style="white-space:pre-line">'+esc(r[j]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="report-cut-notes">'+notes.filter(r=>!String(r[0]).startsWith('FUENTE')).map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+notes.filter(r=>String(r[0]).startsWith('FUENTE')).map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+'</div></section>';
+    };
+    host.innerHTML='<header class="report-heading"><span>RELEVAMIENTOS · REGIÓN CARIBE</span><h1>Competencia fija</h1><p>Planes, precios y servicios adicionales por ciudad.</p><div class="report-meta"><b>Corte diciembre 2026</b><span>4 ciudades</span><span>Lectura ejecutiva</span></div></header>'+
+      '<section class="report-callout"><span>ALCANCE</span><h2>Oferta competitiva documentada</h2><p>Referencias de precios mensuales en pesos colombianos. Las ofertas varían por dirección, tecnología, estrato y promoción; no representan la totalidad del mercado.</p></section>'+
+      '<nav class="product-nav" aria-label="Ciudades del informe" style="display:flex;flex-wrap:wrap;gap:6px">'+sections.map((s,i)=>'<button type="button" data-cut-city="'+esc(s.name)+'" aria-pressed="'+String(i===0)+'"'+(i===0?' aria-current="page"':'')+'>'+esc(s.name)+'</button>').join('')+'</nav>'+
+      sections.map(table).join('')+'<section class="report-block report-limit"><h2>Fuente y alcance</h2><p>Relevamiento comercial FIBRAZO; los importes no constituyen cotizaciones vigentes ni garantías de cobertura. Fuente corporativa de diciembre de 2026.</p><a href="https://docs.google.com/spreadsheets/d/19_VYQ8T7hFcEBJXDk1dcCaym0uc4GMWmsdkjH55ALA8/edit" target="_blank" rel="noopener noreferrer">Abrir consolidado corporativo ↗</a></section>';
+    const buttons=host.querySelectorAll('[data-cut-city]'),panels=host.querySelectorAll('[data-cut-section]');
+    buttons.forEach(button=>button.addEventListener('click',()=>{
+      const city=button.dataset.cutCity;
+      buttons.forEach(b=>{const selected=b.dataset.cutCity===city;b.setAttribute('aria-pressed',String(selected));if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+      panels.forEach(panel=>panel.hidden=panel.dataset.cutSection!==city);
+    }));
+  }
+  async function show(key=activeKey){
+    if(key!=='villavicencio'&&key!=='caribe-202612')key=activeKey;
+    const auth=window.firebase?.auth(),user=auth?.currentUser;
+    if(!user){host.textContent='Inicia sesión para consultar el informe.';return;}
+    if(!authObserved){authObserved=true;auth.onAuthStateChanged(next=>{if(!next||loadedUser&&next.uid!==loadedUser){requestNumber++;loadedKey=loadingKey=loadedUser=null;clearCharts();host.textContent='Selecciona un informe para cargarlo.';}});}
+    activeKey=key;
+    for(const [id,k] of [['report-villavicencio','villavicencio'],['report-caribe-202612','caribe-202612']]){
+      const button=document.getElementById(id);
+      if(button){const active=k===key;button.classList.toggle('report-active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
+    }
+    if(loadedKey===key&&loadedUser===user.uid)return;
+    if(loadingKey===key&&loadedUser===user.uid)return;
+    const seq=++requestNumber;
+    clearCharts();loadedKey=null;loadingKey=key;loadedUser=user.uid;
+    host.innerHTML='<p role="status">Cargando el informe desde la fuente corporativa…</p>';
     try{
       const token=await user.getIdToken();
       const preview=location.hostname==='fibrazo-competencia-qa-git-feat-vis-4f6fa2-fernandoemacchi-9206.vercel.app';
-      const endpoint=preview?'/api/report-preview?report=villavicencio':'https://fibrazo-forms.vercel.app/api/isps?report=villavicencio';
+      const endpoint=(preview&&key==='villavicencio'?'/api/report-preview?report=':'https://fibrazo-forms.vercel.app/api/isps?report=')+encodeURIComponent(key);
       const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
       if(!response.ok)throw Error('REPORT_HTTP_'+response.status);
-      render(await response.json());loaded=true;
-    }catch(e){console.warn('REPORT_LOAD_ERROR',e?.message||'unknown');host.innerHTML='<h2>Informe no disponible</h2><p>No fue posible consultar el documento corporativo. Puedes volver a intentar o abrir la fuente directamente.</p><button type="button" id="report-retry">Reintentar</button> <a href="https://docs.google.com/document/d/1XDJCVQtxBvyWfqKU4Z5IhtQDLJwKQNqwE4vhIHMAo5M/edit" target="_blank" rel="noopener noreferrer">Abrir documento fuente ↗</a>';document.getElementById('report-retry').addEventListener('click',show);}
-    finally{loading=false;}
+      const data=await response.json();
+      if(seq!==requestNumber||auth.currentUser?.uid!==user.uid)return;
+      if(key==='caribe-202612')renderCompetition(data);else render(data);
+      loadedKey=key;
+    }catch(e){
+      if(seq!==requestNumber)return;
+      console.warn('REPORT_LOAD_ERROR',e?.message||'unknown');
+      const source=key==='caribe-202612'?'https://docs.google.com/spreadsheets/d/19_VYQ8T7hFcEBJXDk1dcCaym0uc4GMWmsdkjH55ALA8/edit':'https://docs.google.com/document/d/1XDJCVQtxBvyWfqKU4Z5IhtQDLJwKQNqwE4vhIHMAo5M/edit';
+      host.innerHTML='<h2>Informe no disponible</h2><p>No fue posible consultar la fuente corporativa. Puedes volver a intentar o abrirla directamente.</p><button type="button" id="report-retry">Reintentar</button> <a href="'+source+'" target="_blank" rel="noopener noreferrer">Abrir fuente ↗</a>';
+      document.getElementById('report-retry').addEventListener('click',()=>show(key));
+    }finally{if(seq===requestNumber)loadingKey=null;}
   }
   const catalogToggle=document.getElementById('report-catalog-toggle'),catalog=document.getElementById('reports-catalog'),layout=document.querySelector('.reports-layout');
   catalogToggle?.addEventListener('click',()=>{const hidden=!catalog.hidden;catalog.hidden=hidden;catalogToggle.setAttribute('aria-expanded',String(!hidden));const label=hidden?'Mostrar listado':'Ocultar listado';catalogToggle.setAttribute('aria-label',label);catalogToggle.title=label;catalogToggle.querySelector('span').textContent=hidden?'›':'‹';layout.classList.toggle('catalog-collapsed',hidden);});
-  document.getElementById('report-villavicencio')?.addEventListener('click',show);
-  document.getElementById('report-load')?.addEventListener('click',show);
+  document.getElementById('report-villavicencio')?.addEventListener('click',()=>show('villavicencio'));
+  document.getElementById('report-caribe-202612')?.addEventListener('click',()=>show('caribe-202612'));
+  document.getElementById('report-load')?.addEventListener('click',()=>show('villavicencio'));
   window.FibrazoReports={show};
 })();
