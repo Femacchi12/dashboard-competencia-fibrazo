@@ -66,7 +66,7 @@
       const fields=line.split(' | ');
       const labels=['Instalación / afiliación','Reconexión','Permanencia'];
       if(fields.length!==3||!fields.every((v,i)=>v.startsWith(labels[i]+': ')))return '';
-      const available=fields.map((v,i)=>({label:labels[i],value:cleanDetail(v.slice(labels[i].length+2))})).filter(f=>f.value&&!(operator==='GigaRed'&&f.label==='Permanencia'));
+      const available=fields.map((v,i)=>({label:labels[i],value:cleanDetail(operator==='Intalnet'&&i===0?v.slice(labels[i].length+2).replace(/\s*;\s*cámaras\s+\$20\.000\s*\(suma del combo no confirmada\)/i,''):v.slice(labels[i].length+2))})).filter(f=>f.value&&!(operator==='GigaRed'&&f.label==='Permanencia'));
       return available.length?'<dl class="cut-contract-grid">'+available.map(f=>'<div><dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd></div>').join('')+'</dl>':'';
     };
     // Public operator websites, transcribed from the city competition records.
