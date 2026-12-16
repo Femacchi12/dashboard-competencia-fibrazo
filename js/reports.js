@@ -90,7 +90,7 @@
       for(const r of rows.slice(2)){
         const tag=r[7];
         if(tag==='operator'){current={name:r[0],headers:[],prices:[],details:[]};blocks.push(current);}
-        else if(tag==='header'&&current)current.headers=r.slice(0,7).filter(Boolean);
+        else if(tag==='header'&&current)current.headers=r.slice(0,7).filter(Boolean).map(h=>h==='Internet · TV sin confirmar'?'Internet':h);
         else if((tag==='price'||tag==='price_alt')&&current)current.prices.push(r.slice(0,current.headers.length));
         else if(tag==='detail'&&current)current.details.push(r[0]);
         else if(tag==='note')notes.push(r);
