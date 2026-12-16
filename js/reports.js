@@ -65,7 +65,7 @@
           const operators=names.join(' · ').replace(/Claro y Tigo \((?:red histórica|antes Movistar)\)/gi,'Claro y Tigo/Movistar');
           return [operators||'—',tech,...r.slice(1,4)];
         });
-        const notes=rows.slice(3).filter(r=>['ESTRATOS','INTEGRACIÓN'].includes(r[0]));
+        const notes=rows.slice(3).filter(r=>r[0]==='ESTRATOS');
         return header+'<div class="report-table-scroll" style="max-height:none"><table class="cut-national-table"><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+headers.map((_,j)=>j===0?'<th scope="row" style="font-weight:600">'+esc(r[j]||'—')+'</th>':'<td style="white-space:pre-line">'+esc(r[j]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+noteMarkup(notes)+'</section>';
       }
       if(!rows.some(r=>r[7]==='operator')){
