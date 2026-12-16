@@ -131,6 +131,18 @@
           blocks.splice(blocks.findIndex(b=>b.name==='TVC')+1,0,card);
         }
       }
+      // Orden visual: agrupar matrices estrechas y conservar las anchas a fila completa.
+      if(section.name==='Montería'){
+        const starnet=blocks.findIndex(b=>b.name==='Starnet');
+        if(starnet>=0&&blocks.some(b=>b.name==='CableTelco - ImparTV')){
+          const [card]=blocks.splice(starnet,1);
+          blocks.splice(blocks.findIndex(b=>b.name==='CableTelco - ImparTV')+1,0,card);
+        }
+      }
+      if(section.name==='Sincelejo'){
+        const balcom=blocks.findIndex(b=>b.name==='Balcom');
+        if(balcom>=0)blocks.push(blocks.splice(balcom,1)[0]);
+      }
       const cards=blocks.map(b=>{const details=b.details.map(d=>detailMarkup(d,b.name)).join('');return '<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+operatorHeading(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(details?'<div class="cut-matrix-footer">'+details+'</div>':'')+'</article>';}).join('');
       const smallISPs=[],otherNotes=[];
       for(const note of notes){
