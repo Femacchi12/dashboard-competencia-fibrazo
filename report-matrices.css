@@ -49,3 +49,15 @@ html body #report-content .cut-city-nav button[aria-current="page"],html body #r
 @media print{body.report-standalone{background:#fff;color:#111}body.report-standalone .standalone-top,body.report-standalone .product-nav,body.report-standalone .cut-share-link{display:none!important}body.report-standalone .report-content{background:#fff;color:#111;border:0;padding:0}body.report-standalone .competition-cut-section[hidden]{display:block!important}body.report-standalone .report-cut-notes,body.report-standalone .report-heading p,body.report-standalone .report-block>p{color:#333!important}#report-content .cut-matrix-card{break-inside:avoid}body.report-standalone .standalone-wrap{width:100%;margin:0}}
 
 @media print{body.report-standalone #report-content .cut-matrix-card{background:#fff;border-color:#bbb;color:#111}body.report-standalone #report-content .cut-matrix-card h3{background:#eee;color:#111}body.report-standalone #report-content .cut-matrix-table thead th{background:#ddd;color:#111}body.report-standalone #report-content .cut-matrix-table tbody th,body.report-standalone #report-content .cut-matrix-table td{background:#fff;color:#111;border-color:#ccc}body.report-standalone #report-content .cut-matrix-table tbody tr:nth-child(even)>*{background:#f2f2f2}body.report-standalone #report-content .cut-matrix-footer{background:#fff;color:#444}body.report-standalone #report-content .competition-cut-section .report-table-scroll th,body.report-standalone #report-content .competition-cut-section .report-table-scroll td{background:#fff;color:#111;border-color:#ccc}}
+
+/* ISP de pequeña escala: listado numerado, sin mezclar con el tarifario. */
+#report-content .cut-small-isps{margin-top:24px;padding:16px;border:1px solid #383838;border-radius:12px;background:#191919}
+#report-content .cut-small-isps h3{font-size:16px;margin:0 0 10px;color:#f1f1f1}
+#report-content .cut-small-isps-scroll{max-width:500px;overflow:auto}
+#report-content .cut-small-isps table{width:100%;margin:0;border-collapse:collapse;color:#f1f1f1;font-size:13px;min-width:0}
+#report-content .cut-small-isps th,#report-content .cut-small-isps td{padding:9px 12px;border-bottom:1px solid #383838;text-align:left}
+#report-content .cut-small-isps thead th{background:#303030;color:#f1f1f1}
+#report-content .cut-small-isps tbody tr:nth-child(even)>*{background:#242424}
+#report-content .cut-small-isps th:first-child,#report-content .cut-small-isps td:first-child{width:64px;text-align:center;font-variant-numeric:tabular-nums}
+#report-content .cut-small-isps-note{margin:12px 0 0;color:#bcbcbc;line-height:1.6;font-size:13px}
+@media print{body.report-standalone #report-content .cut-small-isps{background:#fff;border-color:#bbb;break-inside:avoid}body.report-standalone #report-content .cut-small-isps h3,body.report-standalone #report-content .cut-small-isps table,body.report-standalone #report-content .cut-small-isps-note{color:#111}body.report-standalone #report-content .cut-small-isps thead th{background:#ddd;color:#111}body.report-standalone #report-content .cut-small-isps tbody tr:nth-child(even)>*{background:#eee}}
