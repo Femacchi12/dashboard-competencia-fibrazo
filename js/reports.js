@@ -83,7 +83,19 @@
       }
       if(!blocks.length)throw Error('REPORT_MATRIX_EMPTY');
       const cards=blocks.map(b=>'<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+esc(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(b.details.length?'<div class="cut-matrix-footer">'+b.details.map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'')+'</article>').join('');
-      return header+'<div class="cut-matrix-grid">'+cards+'</div>'+noteMarkup(notes)+'</section>';
+      const smallISPs=[],otherNotes=[];
+      for(const note of notes){
+        const value=String(note[1]||'');
+        const match=value.match(/ISP (?:pequeños de alcance barrial|de alcance barrial):\s*([^\n]+)\.?$/i);
+        if(!match){otherNotes.push(note);continue;}
+        for(const name of match[1].replace(/\.$/,'').split(',').map(n=>n.trim()).filter(Boolean)){
+          if(!smallISPs.includes(name))smallISPs.push(name);
+        }
+        const remainder=value.slice(0,match.index).trim();
+        if(remainder)otherNotes.push([note[0],remainder]);
+      }
+      const smallTable=smallISPs.length?'<section class="cut-small-isps"><h3>ISP pequeños identificados ('+smallISPs.length+')</h3><div class="cut-small-isps-scroll"><table><thead><tr><th scope="col">N.º</th><th scope="col">Operador</th></tr></thead><tbody>'+smallISPs.map((name,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(name)+'</td></tr>').join('')+'</tbody></table></div><p class="cut-small-isps-note"><strong>Nota:</strong> Los demás operadores identificados son ISP de pequeña escala, con cobertura acotada a determinados barrios o sectores de la ciudad.</p></section>':'';
+      return header+'<div class="cut-matrix-grid">'+cards+'</div>'+smallTable+noteMarkup(otherNotes)+'</section>';
     };
     host.innerHTML='<header class="report-heading cut-report-heading"><span>RELEVAMIENTOS · REGIÓN CARIBE</span><h1>Competencia</h1><p>Planes, precios y servicios adicionales por ciudad.</p><div class="report-meta"><b>Corte diciembre 2026</b></div></header>'+
 
