@@ -55,6 +55,14 @@
     if(sections.some(s=>!s||!Array.isArray(s.rows)||s.rows.length<4))throw Error('REPORT_INCOMPLETE');
     const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
     const noteMarkup=notes=>'<div class="report-cut-notes">'+notes.map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+'</div>';
+    const detailMarkup=d=>{
+      const line=String(d||'');
+      if(!line.startsWith('Instalación / afiliación: '))return '<p>'+esc(line)+'</p>';
+      const fields=line.split(' | ');
+      const labels=['Instalación / afiliación','Reconexión','Permanencia'];
+      if(fields.length!==3||!fields.every((v,i)=>v.startsWith(labels[i]+': ')))return '<p>'+esc(line)+'</p>';
+      return '<dl class="cut-contract-grid">'+fields.map((v,i)=>'<div><dt>'+esc(labels[i])+'</dt><dd>'+esc(v.slice(labels[i].length+2))+'</dd></div>').join('')+'</dl>';
+    };
     const sectionLabel=name=>name==='Nacionales'?'Operadores nacionales/incumbentes':name;
     const table=(section)=>{
       const rows=section.rows,header='<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(sectionLabel(section.name))+'</h2>';
@@ -82,7 +90,7 @@
         else if(tag==='note')notes.push(r);
       }
       if(!blocks.length)throw Error('REPORT_MATRIX_EMPTY');
-      const cards=blocks.map(b=>'<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+esc(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(b.details.length?'<div class="cut-matrix-footer">'+b.details.map(d=>'<p>'+esc(d)+'</p>').join('')+'</div>':'')+'</article>').join('');
+      const cards=blocks.map(b=>'<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+esc(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(b.details.length?'<div class="cut-matrix-footer">'+b.details.map(detailMarkup).join('')+'</div>':'')+'</article>').join('');
       const smallISPs=[],otherNotes=[];
       for(const note of notes){
         const value=String(note[1]||'');
