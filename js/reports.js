@@ -69,6 +69,27 @@
       const available=fields.map((v,i)=>({label:labels[i],value:cleanDetail(v.slice(labels[i].length+2))})).filter(f=>f.value&&!(operator==='GigaRed'&&f.label==='Permanencia'));
       return available.length?'<dl class="cut-contract-grid">'+available.map(f=>'<div><dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd></div>').join('')+'</dl>':'';
     };
+    // Public operator websites, transcribed from the city competition records.
+    const operatorSites=Object.freeze({
+      "Cable Éxito": "https://cableexito.com.co/afiliate.php",
+      "Super Cable/Hogar Net": "https://www.supercable.com.co/",
+      "Conexión Digital": "https://www.conexiondigital.co/",
+      "GigaRed": "https://gigaredtelecomunicaciones.com/tarifas",
+      "IDB-Fibra SAS": "https://www.idbfibrasas.com/",
+      "Konekta": "https://www.konekta.com.co/",
+      "TVC": "https://tvcolombiadigital.com/",
+      "Balcom": "https://balcom.com.co/internet-hogar/",
+      "OVTV": "https://ovtv.top/",
+      "TV Cable Social - Monitor Space": "https://monitorspace.net/",
+      "CableTelco - ImparTV": "https://impartv.com/sede/",
+      "Colombia Más TV": "https://colombiamastv.co/oficinas_monteria/",
+      "Intalnet": "https://intalnet.com/",
+      "Starnet": "https://www.starnetsas.com/"
+    });
+    const operatorHeading=name=>{
+      const url=Object.prototype.hasOwnProperty.call(operatorSites,name)?operatorSites[name]:'';
+      return url?'<a class="cut-operator-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(name+' — abrir sitio web en otra pestaña')+'">'+esc(name)+' <span aria-hidden="true">↗</span></a>':esc(name);
+    };
     const sectionLabel=name=>name==='Nacionales'?'Operadores nacionales/incumbentes':name;
     const table=(section)=>{
       const rows=section.rows,header='<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(sectionLabel(section.name))+'</h2>';
@@ -96,7 +117,7 @@
         else if(tag==='note')notes.push(r);
       }
       if(!blocks.length)throw Error('REPORT_MATRIX_EMPTY');
-      const cards=blocks.map(b=>{const details=b.details.map(d=>detailMarkup(d,b.name)).join('');return '<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+esc(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(details?'<div class="cut-matrix-footer">'+details+'</div>':'')+'</article>';}).join('');
+      const cards=blocks.map(b=>{const details=b.details.map(d=>detailMarkup(d,b.name)).join('');return '<article class="cut-matrix-card'+(b.headers.length>=4?' cut-matrix-wide':'')+'"><h3>'+operatorHeading(b.name)+'</h3>'+(b.headers.length?'<div class="cut-matrix-scroll"><table class="cut-matrix-table"><thead><tr>'+b.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b.prices.map(r=>'<tr>'+b.headers.map((_,i)=>i===0?'<th scope="row">'+esc(r[i]||'—')+'</th>':'<td'+(r[i]==='—'?' class="cut-missing"':'')+'>'+esc(r[i]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+(details?'<div class="cut-matrix-footer">'+details+'</div>':'')+'</article>';}).join('');
       const smallISPs=[],otherNotes=[];
       for(const note of notes){
         const value=String(note[1]||'');
