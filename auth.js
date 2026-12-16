@@ -30,7 +30,8 @@
   const executiveSummaryVersion = "20261031-115";
   const executiveSummaryObserverVersion = "20261031-115";
 
-  window.FibrazoExecutiveShell.init();
+  const standalone = document.body.dataset.reportMode === 'standalone';
+  if (!standalone) window.FibrazoExecutiveShell.init();
 
   const loadExecutiveSummaryObserver = () => {
     if (document.querySelector('script[data-executive-summary-observer]')) return;
@@ -95,6 +96,7 @@
     userEmail.textContent = user.email || "Usuario autorizado";
     authGate.classList.add("hidden");
     app.classList.remove("hidden");
-    loadDashboard();
+    if (standalone) window.FibrazoReports.show('caribe-202612');
+    else loadDashboard();
   });
 })();
