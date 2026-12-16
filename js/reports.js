@@ -55,9 +55,20 @@
     if(sections.some(s=>!s||!Array.isArray(s.rows)||s.rows.length<4))throw Error('REPORT_INCOMPLETE');
     const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
     const noteMarkup=notes=>'<div class="report-cut-notes">'+notes.map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+'</div>';
+    const sectionLabel=name=>name==='Nacionales'?'Operadores nacionales/incumbentes':name;
     const table=(section)=>{
-      const rows=section.rows,header='<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(section.name)+'</h2>';
-      if(section.name==='Nacionales'||!rows.some(r=>r[7]==='operator')){
+      const rows=section.rows,header='<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(sectionLabel(section.name))+'</h2>';
+      if(section.name==='Nacionales'){
+        const headers=['Operadores','Tecnología',...(rows[2]||[]).slice(1,4)];
+        const body=rows.slice(3).filter(r=>r[0]&&!isNote(r)).map(r=>{
+          const [tech,...names]=String(r[0]).split(' · ');
+          const operators=names.join(' · ').replace(/Claro y Tigo \((?:red histórica|antes Movistar)\)/gi,'Claro y Tigo/Movistar');
+          return [operators||'—',tech,...r.slice(1,4)];
+        });
+        const notes=rows.slice(3).filter(r=>['ESTRATOS','INTEGRACIÓN'].includes(r[0]));
+        return header+'<div class="report-table-scroll" style="max-height:none"><table class="cut-national-table"><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+headers.map((_,j)=>j===0?'<th scope="row" style="font-weight:600">'+esc(r[j]||'—')+'</th>':'<td style="white-space:pre-line">'+esc(r[j]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+noteMarkup(notes)+'</section>';
+      }
+      if(!rows.some(r=>r[7]==='operator')){
         const headers=rows[2]||[],body=rows.slice(3).filter(r=>r[0]&&!isNote(r)),notes=rows.slice(3).filter(r=>r[0]&&isNote(r));
         return header+'<div class="report-table-scroll" style="max-height:none"><table><thead><tr>'+headers.slice(0,4).map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+Array.from({length:4},(_,j)=>j===0?'<th scope="row" style="font-weight:600">'+esc(r[j]||'—')+'</th>':'<td style="white-space:pre-line">'+esc(r[j]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+noteMarkup(notes)+'</section>';
       }
@@ -76,7 +87,7 @@
     };
     host.innerHTML='<header class="report-heading cut-report-heading"><span>RELEVAMIENTOS · REGIÓN CARIBE</span><h1>Competencia</h1><p>Planes, precios y servicios adicionales por ciudad.</p><div class="report-meta"><b>Corte diciembre 2026</b></div></header>'+
 
-      '<nav class="product-nav cut-city-nav" aria-label="Ciudades del informe" style="display:flex;flex-wrap:wrap;gap:6px">'+sections.map((s,i)=>'<button type="button" data-cut-city="'+esc(s.name)+'" aria-pressed="'+String(i===0)+'"'+(i===0?' aria-current="page"':'')+'>'+esc(s.name)+'</button>').join('')+'</nav>'+
+      '<nav class="product-nav cut-city-nav" aria-label="Ciudades del informe" style="display:flex;flex-wrap:wrap;gap:6px">'+sections.map((s,i)=>'<button type="button" data-cut-city="'+esc(s.name)+'" aria-pressed="'+String(i===0)+'"'+(i===0?' aria-current="page"':'')+'>'+esc(sectionLabel(s.name))+'</button>').join('')+'</nav>'+
       sections.map(table).join('')+'<section class="report-block report-limit"><h2>Fuente y alcance</h2><p>Relevamiento comercial FIBRAZO; los importes no constituyen cotizaciones vigentes ni garantías de cobertura. Fuente corporativa de diciembre de 2026.</p><a href="https://docs.google.com/spreadsheets/d/19_VYQ8T7hFcEBJXDk1dcCaym0uc4GMWmsdkjH55ALA8/edit" target="_blank" rel="noopener noreferrer">Abrir consolidado corporativo ↗</a></section>';
     const buttons=host.querySelectorAll('[data-cut-city]'),panels=host.querySelectorAll('[data-cut-section]');
     buttons.forEach(button=>button.addEventListener('click',()=>{
