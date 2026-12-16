@@ -61,3 +61,10 @@ html body #report-content .cut-city-nav button[aria-current="page"],html body #r
 #report-content .cut-small-isps th:first-child,#report-content .cut-small-isps td:first-child{width:64px;text-align:center;font-variant-numeric:tabular-nums}
 #report-content .cut-small-isps-note{margin:12px 0 0;color:#bcbcbc;line-height:1.6;font-size:13px}
 @media print{body.report-standalone #report-content .cut-small-isps{background:#fff;border-color:#bbb;break-inside:avoid}body.report-standalone #report-content .cut-small-isps h3,body.report-standalone #report-content .cut-small-isps table,body.report-standalone #report-content .cut-small-isps-note{color:#111}body.report-standalone #report-content .cut-small-isps thead th{background:#ddd;color:#111}body.report-standalone #report-content .cut-small-isps tbody tr:nth-child(even)>*{background:#eee}}
+
+/* Condiciones contractuales: tres campos compactos debajo de cada matriz. */
+#report-content .cut-contract-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:8px 0 2px}
+#report-content .cut-contract-grid>div{min-width:0;padding:9px 10px;border:1px solid #383838;border-radius:8px;background:#141414}
+#report-content .cut-contract-grid dt{font-weight:700;font-size:11px;color:#f1f1f1;margin:0 0 5px}
+#report-content .cut-contract-grid dd{font-size:12px;line-height:1.45;color:#bcbcbc;margin:0;overflow-wrap:anywhere}
+@media print{body.report-standalone #report-content .cut-contract-grid>div{background:#fff;border-color:#bbb;break-inside:avoid}body.report-standalone #report-content .cut-contract-grid dt,body.report-standalone #report-content .cut-contract-grid dd{color:#111}}
