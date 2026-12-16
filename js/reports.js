@@ -94,7 +94,7 @@
     const table=(section)=>{
       const rows=section.rows,header='<section class="report-block competition-cut-section" data-cut-section="'+esc(section.name)+'"'+(section.name==='Nacionales'?'':' hidden')+'><h2>'+esc(sectionLabel(section.name))+'</h2>';
       if(section.name==='Nacionales'){
-        const headers=['Operadores','Tecnología',...(rows[2]||[]).slice(1,4)];
+        const headers=['Operadores','Tecnología',...(rows[2]||[]).slice(1,4).map(h=>String(h).replace(/\s*\/\s*mes$/i,''))];
         const body=rows.slice(3).filter(r=>r[0]&&!isNote(r)).map(r=>{
           const [tech,...names]=String(r[0]).split(' · ');
           const operators=names.join(' · ').replace(/Claro y Tigo \((?:red histórica|antes Movistar)\)/gi,'Claro y Tigo/Movistar');
