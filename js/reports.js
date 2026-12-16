@@ -54,7 +54,13 @@
     const sections=expected.map(name=>(data.sections||[]).find(s=>s.name===name));
     if(sections.some(s=>!s||!Array.isArray(s.rows)||s.rows.length<4))throw Error('REPORT_INCOMPLETE');
     const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
-    const noteMarkup=notes=>'<div class="report-cut-notes">'+notes.map(r=>'<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>').join('')+'</div>';
+    const noteMarkup=notes=>'<div class="report-cut-notes">'+notes.map(r=>{
+      if(r[0]==='ESTRATOS'){
+        const lines=String(r[1]||'').split(/(?<=\.)\s+(?=FTTH\b)/i);
+        return '<p style="display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.4em;align-items:start"><strong>'+esc(r[0])+':</strong><span>'+lines.map(esc).join('<br>')+'</span></p>';
+      }
+      return '<p><strong>'+esc(r[0])+':</strong> '+esc(r[1]||'')+'</p>';
+    }).join('')+'</div>';
     // Hide missing evidence in the executive presentation, retaining it in the source.
     const cleanDetail=value=>String(value||'').replace(/\s*\(fórmula exacta por confirmar\)/gi,'').replace(/\s*Plazo y valor no informados\.?$/i,'').split(/\s*;\s*|\s+·\s+/).map(x=>x.trim()).filter(Boolean).filter(x=>!/(?:\bno informad[oa]s?\b|\bsin valor informado\b)\.?$/i.test(x)).join('; ');
     const detailMarkup=(d,operator)=>{
