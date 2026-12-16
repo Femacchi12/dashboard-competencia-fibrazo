@@ -68,3 +68,9 @@ html body #report-content .cut-city-nav button[aria-current="page"],html body #r
 #report-content .cut-contract-grid dt{font-weight:700;font-size:11px;color:#f1f1f1;margin:0 0 5px}
 #report-content .cut-contract-grid dd{font-size:12px;line-height:1.45;color:#bcbcbc;margin:0;overflow-wrap:anywhere}
 @media print{body.report-standalone #report-content .cut-contract-grid>div{background:#fff;border-color:#bbb;break-inside:avoid}body.report-standalone #report-content .cut-contract-grid dt,body.report-standalone #report-content .cut-contract-grid dd{color:#111}}
+
+/* Acento de marca discreto para tarjetas, sin cambiar los fondos neutros. */
+@media screen{
+  #report-content .cut-matrix-card,#report-content .cut-small-isps{border-color:rgba(0,230,154,.48)}
+  #report-content .cut-contract-grid>div{border-color:rgba(0,230,154,.32)}
+}
