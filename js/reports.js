@@ -50,7 +50,7 @@
     chart=priceChart=scatterChart=null;
   }
   function renderCompetition(data){
-    const expected=['Nacionales','Barranquilla','Cartagena','Sincelejo','Montería'];
+    const expected=['Nacionales','Barranquilla','Cartagena','Sincelejo','Montería','Turbaco','Santa Marta'];
     const sections=expected.map(name=>(data.sections||[]).find(s=>s.name===name));
     if(sections.some(s=>!s||!Array.isArray(s.rows)||s.rows.length<4))throw Error('REPORT_INCOMPLETE');
     const isNote=r=>['NOTAS','LECTURA','NACIONALES','ESTRATOS','TECNOLOGÍA','INTEGRACIÓN','ALCANCE','FUENTE REGULATORIA','FUENTE OPERADOR'].includes(r[0]);
@@ -91,10 +91,17 @@
       "CableTelco - ImparTV": "https://impartv.com/sede/",
       "Colombia Más TV": "https://colombiamastv.co/oficinas_monteria/",
       "Intalnet": "https://intalnet.com/",
-      "Starnet": "https://www.starnetsas.com/"
+      "Starnet": "https://www.starnetsas.com/",
+      "Pointline": "https://www.pointline.com.co/#/",
+      "Cree": "https://www.cree.com.co/",
+      "Dialnet": "https://dialnet.net/planes",
+      "CaribeTech": "https://caribetech.net.co/",
+      "PlusNet": "https://elinternetdefibraoptica.com/",
+      "Ventelco": "https://www.ventelco.com/",
+      "TVNorte": "https://tvn.com.co/santa-marta/"
     });
     const operatorHeading=name=>{
-      const url=Object.prototype.hasOwnProperty.call(operatorSites,name)?operatorSites[name]:'';
+      const url=Object.prototype.hasOwnProperty.call(operatorSites,name)?operatorSites[name]:(Object.prototype.hasOwnProperty.call(operatorSites,String(name).split(' · ')[0])?operatorSites[String(name).split(' · ')[0]]:'');
       return url?'<a class="cut-operator-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(name+' — abrir sitio web en otra pestaña')+'">'+esc(name)+' <span aria-hidden="true">↗</span></a>':esc(name);
     };
     const sectionLabel=name=>name==='Nacionales'?'Operadores nacionales/incumbentes':name;
@@ -173,6 +180,7 @@
     if(key!=='villavicencio'&&key!=='caribe-202612')key=activeKey;
     const auth=window.firebase?.auth(),user=auth?.currentUser;
     if(!user){host.textContent='Inicia sesión para consultar el informe.';return;}
+    if(key==='caribe-202612'&&!String(user.email||'').trim().toLowerCase().endsWith('@fibrazo.com')){clearCharts();host.textContent='Acceso exclusivo para cuentas @fibrazo.com.';return;}
     if(!authObserved){authObserved=true;auth.onAuthStateChanged(next=>{if(!next||loadedUser&&next.uid!==loadedUser){requestNumber++;loadedKey=loadingKey=loadedUser=null;clearCharts();host.textContent='Selecciona un informe para cargarlo.';}});}
     activeKey=key;
     for(const [id,k] of [['report-villavicencio','villavicencio'],['report-caribe-202612','caribe-202612']]){
