@@ -8,7 +8,7 @@
     appId: "1:926517595208:web:c1ae62107ee8bacad51c7d"
   };
 
-  const allowedException = "fernandoemacchi@gmail.com";
+  const allowedException = "fernandoemacchi@gmail.com"; // excepción del dashboard, no del informe
   const allowedDomain = "@fibrazo.com";
   const authGate = document.getElementById("auth-gate");
   const app = document.getElementById("app");
@@ -23,7 +23,7 @@
 
   const isAllowed = (email = "") => {
     const normalized = String(email).trim().toLowerCase();
-    return normalized === allowedException || normalized.endsWith(allowedDomain);
+    return normalized.endsWith(allowedDomain) || (!standalone && normalized === allowedException);
   };
 
   const dashboardAppVersion = "20261106-reports120";
