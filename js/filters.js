@@ -526,7 +526,7 @@
     const selected=clean(state.explorationSelection);
     const isBuc=fold(selected)==="bucaramanga";
     const isExploration=!!selected;
-    const city=selected||selectedMarketCities()[0]||[...state.filters.city][0]||"";
+    const city=selected||selectedMarketCities()[0]||(state.filters.city.size===1?[...state.filters.city][0]:"");
     if(!city){note.classList.add("hidden");note.innerHTML="";return;}
     const isDecemberReport=!isExploration&&selectedPeriodValue()==="2026-12"&&state.plans.some(row=>
       row.Ciudad===city&&row.Periodo_Corte==="2026-12"&&clean(row.ID_Plan_Registro).startsWith("DIC26_"));
