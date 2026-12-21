@@ -528,10 +528,14 @@
     const isExploration=!!selected;
     const city=selected||selectedMarketCities()[0]||[...state.filters.city][0]||"";
     if(!city){note.classList.add("hidden");note.innerHTML="";return;}
+    const isDecemberReport=!isExploration&&selectedPeriodValue()==="2026-12"&&state.plans.some(row=>
+      row.Ciudad===city&&row.Periodo_Corte==="2026-12"&&clean(row.ID_Plan_Registro).startsWith("DIC26_"));
     note.classList.remove("hidden");
-    note.classList.toggle("is-updated",isBuc);
+    note.classList.toggle("is-updated",isBuc||isDecemberReport);
     if(isBuc){
       note.innerHTML='<strong>DATOS ACTUALIZADOS</strong><span>Bucaramanga · Bucaramanga + Floridablanca + Girón + Piedecuesta. Relevamiento de campo incorporado.</span>';
+    }else if(isDecemberReport){
+      note.innerHTML='<strong>CORTE COMERCIAL ACTUALIZADO</strong><span>'+escapeHtml(city)+' · Informe de diciembre de 2026.</span>';
     }else if(isExploration){
       note.innerHTML='<strong>EN PROCESO</strong><span>'+escapeHtml(city)+' · En proceso de actualización de datos.</span>';
     }else{
