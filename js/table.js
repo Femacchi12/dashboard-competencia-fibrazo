@@ -37,7 +37,7 @@
   // Field observations are presentation rows only: never counted as priced plans.
   function presenceOnlyRows(){
     const byId=new Map(state.operators.map(op=>[clean(op.ID_Operador),op]));
-    return (state.filteredCoverage||[]).filter(r=>clean(r.ID_Cobertura).startsWith('CVF_')).map(r=>({
+    return (state.filteredCoverage||[]).filter(r=>/^(CVF_|CVDIC26_)/.test(clean(r.ID_Cobertura))).map(r=>({
       ...(byId.get(clean(r.ID_Operador))||{}),...r,_PresenceOnly:true,
       Tipo_Servicio:'Relevado · sin oferta comercial',Precio_Usado_COP:null,Velocidad_Bajada_Mbps:null,
       TV_Incluida:'',_SourceEvidence:clean(r.ID_Fuente)

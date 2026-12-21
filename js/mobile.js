@@ -1,230 +1,150 @@
 (function mobileModule(){
   "use strict";
   const FZ=window.FZ;
-  if(!FZ) throw new Error("FZ core not loaded");
   const state=FZ.state;
-  const {clean,fold,escapeHtml,toNum,formatCOP,formatNum,compareOperatorsTraditionalFirst}=FZ.u;
-  const $=FZ.u.$;
+  const { $,clean,fold,escapeHtml:esc,toNum,formatCOP,formatNum,formatPct,pctVs }=FZ.u;
+  const referencePeriod="2026-12", reference=59000;
+  const previewLimit=10;
 
-  const columns=[
-    ["Periodo_Corte","Corte"],
-    ["Operador","Operador"],
-    ["Modalidad","Modalidad"],
-    ["Plan_Referencia","Plan"],
-    ["Precio_COP","Precio"],
-    ["GB","GB"],
-    ["Vigencia_Dias","Vigencia"],
-    ["Datos_Ilimitados","Ilimitados"]
-  ];
-
-  function periodLabel(value){
-    if(value==="2025-06") return "Junio 2025";
-    if(value==="2026-09") return "Septiembre 2026";
-    return clean(value)||"Sin corte";
+  function modality(value){
+    const key=fold(value);
+    return key==="postpago"?"Pospago":key==="prepago"?"Prepago":clean(value);
   }
 
-  function unique(rows,key){
-    return [...new Set(rows.map(r=>clean(r[key])).filter(Boolean))]
-      .sort((a,b)=>a.localeCompare(b,"es",{numeric:true,sensitivity:"base"}));
+  function values(rows,key){
+    return [...new Set(rows.map(r=>clean(r[key])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
   }
 
-  function ensureDefaults(){
-    const periods=unique(state.mobile,"Periodo_Corte").sort().reverse();
-    if(!periods.length) return;
-    if(!periods.includes(state.mobileView.period)) state.mobileView.period=periods[0];
-  }
-
-  function rowsForPeriod(){
-    ensureDefaults();
-    return state.mobile.filter(r=>!state.mobileView.period||clean(r.Periodo_Corte)===state.mobileView.period);
+  function periodRows(){
+    const periods=values(state.mobile,"Periodo_Corte").reverse();
+    const v=state.mobileView;
+    if(!periods.includes(v.period)) v.period=periods[0]||"";
+    return state.mobile.filter(r=>clean(r.Periodo_Corte)===v.period);
   }
 
   function filteredRows(){
-    const v=state.mobileView;
-    const q=fold(v.search);
-    return state.mobile.filter(r=>{
-      if(v.period&&clean(r.Periodo_Corte)!==v.period) return false;
-      if(v.operator!=="all"&&clean(r.Operador)!==v.operator) return false;
-      if(v.modality!=="all"&&clean(r.Modalidad)!==v.modality) return false;
-      if(q&&!Object.values(r).some(value=>fold(value).includes(q))) return false;
-      return true;
-    });
+    const v=state.mobileView, q=fold(v.search);
+    return periodRows().filter(r=>(v.operator==="all"||clean(r.Operador)===v.operator)
+      &&(v.modality==="all"||modality(r.Modalidad)===v.modality)
+      &&(!q||Object.values(r).some(value=>fold(value).includes(q))));
   }
 
-  function sortRows(rows){
-    const {key,dir}=state.mobileView.sort;
-    return [...rows].sort((a,b)=>{
-      if(["Precio_COP","GB","Vigencia_Dias"].includes(key)){
-        const an=toNum(a[key]),bn=toNum(b[key]);
-        const av=an==null?(dir===1?Infinity:-Infinity):an;
-        const bv=bn==null?(dir===1?Infinity:-Infinity):bn;
-        return (av-bv)*dir;
-      }
-      if(key==="Operador") return compareOperatorsTraditionalFirst(a.Operador,b.Operador)*dir;
-      return clean(a[key]).localeCompare(clean(b[key]),"es",{numeric:true,sensitivity:"base"})*dir;
-    });
+  function periodLabel(period){
+    return period==="2026-12"?"Diciembre 2026":FZ.u.formatPeriod(period)||"Sin corte";
   }
 
-  function optionHtml(value,label,current){
-    return '<option value="'+escapeHtml(value)+'" '+(value===current?"selected":"")+'>'+escapeHtml(label)+'</option>';
+  function setOptions(id,choices,current,apply){
+    const el=$(id);
+    if(!el) return;
+    el.replaceChildren(...choices.map(([value,label])=>new Option(label,value,false,value===current)));
+    el.onchange=()=>{apply(el.value);render();};
   }
 
   function renderFilters(){
-    const base=rowsForPeriod();
-    const period=$("mobile-period-filter");
-    const operator=$("mobile-operator-filter");
-    const modality=$("mobile-modality-filter");
+    const base=periodRows(), v=state.mobileView;
+    const ops=values(base,"Operador");
+    const mods=[...new Set(base.map(r=>modality(r.Modalidad)).filter(Boolean))];
+    if(!ops.includes(v.operator))v.operator="all";
+    if(!mods.includes(v.modality))v.modality="all";
+    setOptions("mobile-period-filter",values(state.mobile,"Periodo_Corte").reverse().map(p=>[p,periodLabel(p)]),v.period,p=>{
+      Object.assign(v,{period:p,operator:"all",modality:"all",search:""});
+      v.expanded.clear();
+    });
+    setOptions("mobile-operator-filter",[["all","Todos los operadores"],...ops.map(o=>[o,o])],v.operator,o=>{v.operator=o;});
+    setOptions("mobile-modality-filter",[["all","Todas las modalidades"],...mods.map(m=>[m,m])],v.modality,m=>{v.modality=m;});
     const search=$("mobile-search");
-    if(!period||!operator||!modality||!search) return;
-
-    const periods=unique(state.mobile,"Periodo_Corte").sort().reverse();
-    period.innerHTML=periods.map(p=>optionHtml(p,periodLabel(p),state.mobileView.period)).join("");
-
-    const ops=unique(base,"Operador");
-    if(state.mobileView.operator!=="all"&&!ops.includes(state.mobileView.operator)) state.mobileView.operator="all";
-    operator.innerHTML=optionHtml("all","Todos los operadores",state.mobileView.operator)+ops.map(x=>optionHtml(x,x,state.mobileView.operator)).join("");
-
-    const mods=["Prepago","Postpago"].filter(x=>base.some(r=>clean(r.Modalidad)===x));
-    if(state.mobileView.modality!=="all"&&!mods.includes(state.mobileView.modality)) state.mobileView.modality="all";
-    modality.innerHTML=optionHtml("all","Todas las modalidades",state.mobileView.modality)+mods.map(x=>optionHtml(x,x,state.mobileView.modality)).join("");
-
-    if(document.activeElement!==search) search.value=state.mobileView.search||"";
-
-    if(period.dataset.bound!=="1"){
-      period.dataset.bound="1";
-      period.addEventListener("change",()=>{
-        state.mobileView.period=period.value;
-        state.mobileView.operator="all";
-        state.mobileView.modality="all";
-        state.mobileView.search="";
-        state.mobileView.openKey="";
-        render();
-      });
-    }
-    if(operator.dataset.bound!=="1"){
-      operator.dataset.bound="1";
-      operator.addEventListener("change",()=>{state.mobileView.operator=operator.value;state.mobileView.openKey="";render();});
-    }
-    if(modality.dataset.bound!=="1"){
-      modality.dataset.bound="1";
-      modality.addEventListener("change",()=>{state.mobileView.modality=modality.value;state.mobileView.openKey="";render();});
-    }
-    if(search.dataset.bound!=="1"){
-      search.dataset.bound="1";
-      search.addEventListener("input",()=>{
-        state.mobileView.search=search.value;
-        state.mobileView.openKey="";
-        render();
-        requestAnimationFrame(()=>$("mobile-search")?.focus());
-      });
+    if(search){
+      if(search.value!==v.search)search.value=v.search||"";
+      search.oninput=()=>{v.search=search.value;renderResults();};
     }
   }
 
-  function statusClass(value){
-    const s=clean(value).toUpperCase();
-    if(/CONFIRMADO|OK|VIGENTE/.test(s)&&!/REVISAR|PENDIENTE|CONDICIONAL/.test(s)) return "ok";
-    if(/VENCID|NO_USAR/.test(s)) return "bad";
-    if(/REVISAR|PENDIENTE|CONDICIONAL|DINAMICO/.test(s)) return "warn";
-    return "neutral";
+  function metrics(row,compare){
+    const price=toNum(row.Precio_COP), days=toNum(row.Vigencia_Dias), gb=toNum(row.GB);
+    const reloads=days>0?Math.ceil(30/days):null;
+    const monthly=modality(row.Modalidad)==="Prepago"?(reloads&&price>0?reloads*price:null):price;
+    return {price,days,gb,reloads,monthly,totalGB:reloads&&gb!=null?reloads*gb:null,
+      delta:compare&&monthly>0?pctVs(reference,monthly):null};
   }
 
-  function cellHtml(key,row){
-    const value=row[key];
-    if(key==="Operador"){
-      const open=state.mobileView.openKey===row._key;
-      return '<button type="button" class="mobile-row-trigger" data-mobile-key="'+escapeHtml(row._key)+'" aria-expanded="'+(open?"true":"false")+'"><span class="mobile-row-arrow">▸</span><b>'+escapeHtml(clean(value)||"—")+'</b></button>';
-    }
-    if(key==="Periodo_Corte") return escapeHtml(periodLabel(value));
-    if(key==="Precio_COP") return formatCOP(toNum(value));
-    if(key==="GB") return toNum(value)==null?"—":formatNum(toNum(value))+" GB";
-    if(key==="Vigencia_Dias") return toNum(value)==null?"—":formatNum(toNum(value))+" días";
-    if(key==="Estado_Dato") return '<span class="mobile-status '+statusClass(value)+'">'+escapeHtml(clean(value)||"—")+'</span>';
-    return escapeHtml(clean(value)||"—");
+  function dataLabel(row,n){
+    return fold(row.Datos_Ilimitados)==="si"?"Ilimitados":n==null?"—":formatNum(n)+" GB";
   }
 
-  function detailHtml(row){
-    const items=[
-      ["Fuente del corte",clean(row.Fuente_Corte)],
-      ["Fecha fuente original",clean(row.Fecha_Fuente_Original)],
-      ["Minutos",clean(row.Minutos)],
-      ["SMS",clean(row.SMS)],
-      ["Apps / beneficios",clean(row.Apps_Beneficios)],
-      ["LDI / roaming",clean(row.LDI_Roaming)],
-      ["Promoción / condiciones",clean(row.Promocion_Condiciones)],
-      ["Fuente",clean(row.Fuente)],
-      ["Fecha de consulta",clean(row.Fecha_Consulta)],
-      ["Observaciones",clean(row.Observaciones)]
-    ].filter(([,v])=>v);
-
-    return '<tr class="mobile-detail-row"><td colspan="'+columns.length+'">'+
-      '<div class="mobile-inline-detail">'+
-        '<div class="mobile-detail-head"><div><span>DETALLE DE LA OFERTA</span><h4>'+escapeHtml(clean(row.Plan_Referencia)||"Plan móvil")+'</h4></div><b>'+escapeHtml(periodLabel(row.Periodo_Corte))+'</b></div>'+
-        '<div class="mobile-detail-grid">'+items.map(([label,value])=>
-          '<div class="'+(label==="Observaciones"||label==="Promoción / condiciones"?"wide":"")+'"><span>'+escapeHtml(label)+'</span><p>'+escapeHtml(value)+'</p></div>'
-        ).join("")+'</div>'+
-      '</div>'+
-    '</td></tr>';
+  function features(row){
+    const list=[clean(row.Plan_Referencia),[row.Minutos,row.SMS,row.Apps_Beneficios,row.LDI_Roaming].map(clean).filter(Boolean).join(" · ")].filter(Boolean);
+    return list.map(esc).join("<br>");
   }
 
-  function renderKPIs(rows){
-    const root=$("mobile-kpis");
-    if(!root) return;
-    const operators=new Set(rows.map(r=>clean(r.Operador)).filter(Boolean));
-    const prices=rows.map(r=>toNum(r.Precio_COP)).filter(n=>n>0);
-    const gb=rows.map(r=>toNum(r.GB)).filter(n=>n>0);
-    const review=rows.filter(r=>/REVISAR|PENDIENTE|VENCID|CONDICIONAL/i.test(clean(r.Estado_Dato))).length;
-
-    root.innerHTML=
-      '<article class="panel mobile-kpi primary"><span>Operadores</span><strong>'+formatNum(operators.size)+'</strong><small>'+escapeHtml(periodLabel(state.mobileView.period))+'</small></article>'+
-      '<article class="panel mobile-kpi metric-price"><span>Precio mínimo</span><strong>'+(prices.length?formatCOP(Math.min(...prices)):"—")+'</strong><small>Oferta con precio registrado</small></article>'+
-      '<article class="panel mobile-kpi metric-price"><span>Precio máximo</span><strong>'+(prices.length?formatCOP(Math.max(...prices)):"—")+'</strong><small>Oferta con precio registrado</small></article>'+
-      '<article class="panel mobile-kpi metric-speed"><span>Mayor bolsa</span><strong>'+(gb.length?formatNum(Math.max(...gb))+" GB":"—")+'</strong><small>Sin contar planes ilimitados</small></article>'+
-      '<article class="panel mobile-kpi alert"><span>Por revisar</span><strong>'+formatNum(review)+'</strong><small>Registros con alerta o validación pendiente</small></article>';
+  function notes(row){
+    const list=[["Condiciones",row.Promocion_Condiciones],["Fuente",row.Fuente],["Observaciones",row.Observaciones]]
+      .filter(([,v])=>clean(v));
+    if(!list.length) return "";
+    return '<details class="mobile-evidence"><summary>Fuente y condiciones</summary><dl>'+list.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl></details>';
   }
 
-  function renderTable(rows){
-    const head=$("mobile-table-head"),body=$("mobile-table-body"),count=$("mobile-result-count");
-    if(!head||!body) return;
-    const sorted=sortRows(rows);
-    head.innerHTML='<tr>'+columns.map(([key,label])=>
-      '<th><button type="button" class="mobile-sort-btn" data-mobile-sort="'+escapeHtml(key)+'">'+escapeHtml(label)+'<span>'+(state.mobileView.sort.key===key?(state.mobileView.sort.dir===1?"▲":"▼"):"↕")+'</span></button></th>'
-    ).join("")+'</tr>';
-
-    body.innerHTML=sorted.map(row=>{
-      const open=state.mobileView.openKey===row._key;
-      return '<tr class="mobile-data-row '+(open?"expanded":"")+'" data-mobile-row="'+escapeHtml(row._key)+'">'+
-        columns.map(([key])=>'<td>'+cellHtml(key,row)+'</td>').join("")+
-      '</tr>'+(open?detailHtml(row):"");
+  function section(name,rows,compare){
+    if(!rows.length) return "";
+    const isPre=name==="Prepago";
+    const title=isPre?"Prepago (recargas) · Paquetes de datos":name==="Pospago"?"Pospago (mensual)":name;
+    const columns=isPre?["Operador","Paquete y beneficios","Datos","Vigencia","Precio recarga","Recargas","Datos en 30 días","Gasto en 30 días"]:
+      ["N.º","Operador","Plan y beneficios","Datos","Precio mensual"];
+    if(compare)columns.push("Fibrazo Hogar","Diferencia");
+    const ordered=[...rows].sort((a,b)=>a.Operador.localeCompare(b.Operador,"es")||
+      (isPre?(toNum(a.GB)??Infinity)-(toNum(b.GB)??Infinity):0)||toNum(a.Precio_COP)-toNum(b.Precio_COP));
+    const expanded=state.mobileView.expanded.has(name);
+    const visible=expanded?ordered:ordered.slice(0,previewLimit);
+    const sequence=new Map();
+    const body=visible.map(row=>{
+      const m=metrics(row,compare);
+      const cells=[esc(row.Operador),features(row)+notes(row),esc(dataLabel(row,m.gb))];
+      if(isPre)cells.push(m.days?formatNum(m.days)+" días":"—",formatCOP(m.price),m.reloads??"—",
+        m.reloads?esc(dataLabel(row,m.totalGB)):"—",formatCOP(m.monthly));
+      else {
+        const number=(sequence.get(row.Operador)||0)+1;
+        sequence.set(row.Operador,number);
+        cells.unshift(number);
+        cells.push(formatCOP(m.price));
+      }
+      if(compare)cells.push(formatCOP(reference),m.delta==null?"—":
+        '<span class="mobile-price-delta '+(m.delta<0?"is-lower":m.delta>0?"is-higher":"")+'">'+esc(formatPct(m.delta))+'</span>');
+      return "<tr>"+cells.map((value,j)=>'<td'+((isPre?j>=2:j===0||j>=3)?' class="mobile-number"':'')+'>'+value+'</td>').join("")+"</tr>";
     }).join("");
-
-    if(!sorted.length) body.innerHTML='<tr><td colspan="'+columns.length+'" class="detail-empty">Sin ofertas compatibles con los filtros actuales.</td></tr>';
-    if(count) count.textContent=formatNum(sorted.length)+" registros";
-
-    head.querySelectorAll("[data-mobile-sort]").forEach(btn=>btn.addEventListener("click",()=>{
-      const key=btn.dataset.mobileSort;
-      if(state.mobileView.sort.key===key) state.mobileView.sort.dir*=-1;
-      else state.mobileView.sort={key,dir:["Precio_COP","GB","Vigencia_Dias"].includes(key)?-1:1};
-      render();
-    }));
-    body.querySelectorAll(".mobile-row-trigger").forEach(btn=>btn.addEventListener("click",()=>{
-      const key=btn.dataset.mobileKey;
-      state.mobileView.openKey=state.mobileView.openKey===key?"":key;
-      render();
-      requestAnimationFrame(()=>document.querySelector('[data-mobile-row="'+CSS.escape(key)+'"]')?.scrollIntoView({behavior:"smooth",block:"nearest"}));
-    }));
+    const toggle=ordered.length>previewLimit?'<button type="button" data-mobile-expand="'+esc(name)+'" aria-expanded="'+expanded+'">'+(expanded?"Ver menos":"Ver más")+'</button>':"";
+    return '<article class="panel mobile-table-panel"><div class="panel-head mobile-table-head"><h3>'+esc(title)+'</h3>'+
+      '<div class="mobile-table-head-actions"><span>'+visible.length+' de '+ordered.length+'</span>'+toggle+'</div></div>'+
+      '<div class="mobile-table-wrap" role="region" aria-label="'+esc(title)+'" tabindex="0"><table class="mobile-table"><thead><tr>'+
+      columns.map(label=>'<th scope="col">'+esc(label)+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></div></article>';
   }
 
-  function clearTransient(){
-    state.mobileView.openKey="";
+  function renderResults(){
+    const rows=filteredRows(), compare=state.mobileView.period===referencePeriod;
+    const root=$("mobile-results");
+    if(!root) return;
+    const groups=new Map();
+    rows.forEach(row=>{
+      const key=modality(row.Modalidad)||"Otras modalidades";
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(row);
+    });
+    const order=["Pospago","Prepago",...[...groups.keys()].filter(x=>x!=="Pospago"&&x!=="Prepago")];
+    root.innerHTML=order.map(name=>section(name,groups.get(name)||[],compare)).join("")||
+      '<p class="detail-empty">Sin ofertas compatibles con los filtros actuales.</p>';
+    const count=$("mobile-result-count");
+    if(count)count.textContent=formatNum(rows.length)+" registros";
+    $("mobile-method")?.classList.toggle("hidden",!compare);
+    root.querySelectorAll("[data-mobile-expand]").forEach(button=>{
+      button.onclick=()=>{
+        const name=button.dataset.mobileExpand;
+        const expanded=state.mobileView.expanded;
+        if(expanded.has(name))expanded.delete(name);
+        else expanded.add(name);
+        renderResults();
+        [...root.querySelectorAll("[data-mobile-expand]")].find(el=>el.dataset.mobileExpand===name)?.focus();
+      };
+    });
   }
 
-  function render(){
-    ensureDefaults();
-    renderFilters();
-    const rows=filteredRows();
-    renderKPIs(rows);
-    renderTable(rows);
-  }
-
-  FZ.mobile={render,filteredRows,clearTransient};
+  function render(){renderFilters();renderResults();}
+  FZ.mobile={render,filteredRows,clearTransient(){},metrics};
 })();

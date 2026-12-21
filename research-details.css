@@ -82,3 +82,20 @@
     grid-column: 1 / -1; min-height: 0;
   }
 }
+
+/* Corte de diciembre: lectura comercial compacta. */
+.operator-commercial-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:12px 0}
+.operator-commercial-summary > div{background:#1c1c1c;border:1px solid #454545;border-radius:9px;padding:10px;min-width:0}
+.operator-commercial-summary dt{font-weight:700;color:#fff}
+.operator-commercial-summary dd{margin:.35rem 0 0;color:#a8b0ab;overflow-wrap:anywhere}
+.mobile-method{color:#a8b0ab}
+#mobile-results .mobile-table-panel{margin-top:16px}
+#mobile-results .mobile-table-wrap{overflow:auto}
+#mobile-results .mobile-table td:nth-child(2){min-width:14rem}
+#mobile-results .mobile-number{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#mobile-results .mobile-price-delta.is-lower{color:#43ffa5}
+#mobile-results .mobile-price-delta.is-higher{color:#ff7272}
+#mobile-results .mobile-evidence{max-width:26rem;color:#a8b0ab}
+#mobile-results .mobile-evidence summary{cursor:pointer;padding:5px 0}
+#mobile-results .mobile-evidence dt{font-weight:600}
+#mobile-results .mobile-evidence dd{margin:0;white-space:normal;overflow-wrap:anywhere}

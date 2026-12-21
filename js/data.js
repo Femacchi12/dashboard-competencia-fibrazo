@@ -80,7 +80,7 @@
   }
 
   function currentPlanRowAllowed(row,op){
-    if(!operatorShownInDashboard(op)) return false;
+    if(!operatorShownInDashboard(op)&&!(/^DIC26_/u.test(clean(row.ID_Plan_Registro))&&clean(row.Periodo_Corte)==="2026-12")) return false;
     const vigencia=fold(row?.Estado_Vigencia);
     const presencia=fold(row?.Estado_Presencia);
     if(vigencia.includes("inactivo en")) return false;
@@ -114,7 +114,7 @@
           Fecha_Mes:formatYearMonth(r.Fecha_Relevamiento),
           Periodo_Corte:periodValue(r.Periodo_Corte),
           Periodo_Label:formatPeriod(r.Periodo_Corte),
-          Grupo_Operador:/red nova/i.test(clean(op.Grupo_Operador)||clean(r.Operador_Normalizado))?"Red Nova":clean(op.Grupo_Operador)||clean(op.Marca_Comercial)||clean(r.Grupo_Operador)||clean(r.Operador_Normalizado),
+          Grupo_Operador:clean(r.ID_Plan_Registro).startsWith("DIC26_")?clean(r.Operador_Normalizado):/red nova/i.test(clean(op.Grupo_Operador)||clean(r.Operador_Normalizado))?"Red Nova":clean(op.Grupo_Operador)||clean(op.Marca_Comercial)||clean(r.Grupo_Operador)||clean(r.Operador_Normalizado),
           Nombre_Plan:/^Ficha Bucaramanga/i.test(clean(r.Nombre_Plan))?[clean(r.Tipo_Servicio)||"Internet",toNum(r.Velocidad_Bajada_Mbps)?toNum(r.Velocidad_Bajada_Mbps)+" Mbps":""].filter(Boolean).join(" "):r.Nombre_Plan,
           Barrio:clean(r.Barrio)||clean(r.Localidad_Comuna_UPZ),
           Precio_Usado_COP:used==null?"":String(used),
@@ -197,7 +197,7 @@
           Tecnologia:normalizeTechnology(r.Tecnologia),
           Periodo_Corte:periodValue(r.Periodo_Corte),
           Periodo_Label:formatPeriod(r.Periodo_Corte),
-          Grupo_Operador:clean(op.Grupo_Operador)||clean(op.Marca_Comercial)||clean(r.Grupo_Operador)||clean(r.Operador_Normalizado)
+          Grupo_Operador:clean(r.ID_Cobertura).startsWith("CVDIC26_")?clean(r.Operador_Normalizado):clean(op.Grupo_Operador)||clean(op.Marca_Comercial)||clean(r.Grupo_Operador)||clean(r.Operador_Normalizado)
         };
       })
       .filter(Boolean);
@@ -401,7 +401,9 @@
     state.operators=completeOperators;
 
     if(resultByKey.plans.status==="fulfilled"){
-      const merged=[...resultByKey.plans.value];
+      const rawPlans=resultByKey.plans.value;
+      state.incumbentReferences=rawPlans.filter(r=>clean(r.ID_Plan_Registro).startsWith("INC_DIC26_"));
+      const merged=rawPlans.filter(r=>!clean(r.ID_Plan_Registro).startsWith("INC_DIC26_"));
       const seenIds=new Set(merged.map(r=>clean(r.ID_Plan_Registro)));
       for(const plan of staged.plans)if(!seenIds.has(clean(plan.ID_Plan_Registro)))merged.push(plan);
       state.plans=buildPlans(merged,completeOperators);

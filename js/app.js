@@ -184,12 +184,29 @@
     document.querySelector(".filters")?.classList.toggle("hidden",state.analysisView==="compare"||state.analysisView==="mobile"||state.analysisView==="reports");
   }
 
+  function renderIncumbentReference(){
+    const panel=$("incumbent-reference"), body=$("incumbent-reference-body");
+    if(!panel||!body) return;
+    const relevant=new Set(["Barranquilla","Cartagena","Sincelejo","Montería"]);
+    const period=FZ.filters.selectedPeriodValue();
+    const rows=state.incumbentReferences.filter(r=>clean(r.Periodo_Corte)===period);
+    const hasIncumbentSelection=!state.filters.operator.size||[...state.filters.operator].some(op=>/\b(claro|tigo|movistar)\b/.test(fold(op)));
+    const visible=FZ.filters.comparatorCities().some(city=>relevant.has(city))&&!state.filters.trunk.size&&hasIncumbentSelection;
+    const allowed=rows.filter(r=>!state.filters.technology.size||state.filters.technology.has(clean(r.Tecnologia)));
+    panel.classList.toggle("hidden",!(visible&&allowed.length));
+    body.innerHTML=visible?allowed.map(r=>"<tr>"+[
+      r.Tipo_Servicio,r.Tecnologia,(clean(r.Tecnologia)==="HFC"?"Desde ":"")+FZ.u.formatNum(FZ.u.toNum(r.Velocidad_Bajada_Mbps))+" Mbps",
+      FZ.u.formatCOP(FZ.u.toNum(r.Precio_Regular_COP))
+    ].map(value=>"<td>"+FZ.u.escapeHtml(value)+"</td>").join("")+"</tr>").join(""):"";
+  }
+
   function renderAll(){
     updateSectionVisibility();
     if(state.analysisView==="general"){
       FZ.charts?.renderKPIs?.();
       FZ.charts?.renderCharts?.();
       FZ.table?.render?.();
+      renderIncumbentReference();
       renderMarketScopeSummary();
       restoreSubsidizedDetailRows(document);
       return;
@@ -228,6 +245,7 @@
     if(view==="general"){
       FZ.charts?.renderCharts?.();
       FZ.table?.render?.();
+      renderIncumbentReference();
       renderMarketScopeSummary();
     }
     if(view==="reports") window.FibrazoReports?.show();
@@ -297,7 +315,7 @@
     state.expanded=false;
     state.sort={key:"Grupo_Operador",dir:1};
     state.comparison={level:"city",periods:new Set(["2026-09"]),items:new Set(),cityFilter:"all",search:""};
-    state.mobileView={period:"2026-09",operator:"all",modality:"all",search:"",sort:{key:"Operador",dir:1},openKey:""};
+    state.mobileView={period:"",operator:"all",modality:"all",search:"",expanded:new Set()};
     FZ.filters.renderCityQuickbar();
     FZ.filters.renderFilters();
     FZ.filters.apply();

@@ -21,7 +21,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <link rel="stylesheet" href="executive-shell.css?v=115" />
   <link rel="stylesheet" href="dashboard-refresh.css?v=20261106-visual" />
-  <link rel="stylesheet" href="research-details.css?v=20261106-wrap02" />
+  <link rel="stylesheet" href="research-details.css?v=20261221" />
   <link rel="stylesheet" href="reports.css?v=20261106-ajustes1" />
   <link rel="stylesheet" href="report-matrices.css?v=20261216-operadores11" />
   <link rel="stylesheet" href="visual-transversal-20261106.css?v=VIS021-20261106" />
@@ -146,46 +146,35 @@
       <div id="chart-operator-detail-slot" class="operator-detail-slot"></div>
     </section>
 
-    <section id="mobile-section" class="section view-block hidden" data-view="mobile">
-      <div class="section-title section-heading mobile-page-heading">
-        <div>
-          <span>COMPETENCIA MÓVIL</span>
-          <h2>Competencia móvil</h2>
-          <p>Consulta la foto histórica de junio 2025 y el corte web de septiembre 2026. Esta pestaña usa filtros propios y no depende de los filtros generales del dashboard.</p>
-        </div>
+    <article id="incumbent-reference" class="panel view-block hidden" data-view="general">
+      <h3>Referencia de incumbentes</h3>
+      <p class="mobile-method">Claro y Tigo/Movistar. Precios desde, sin asignación a un operador individual. Referencia de Barranquilla, Cartagena, Sincelejo y Montería.</p>
+      <div class="mobile-table-wrap" role="region" aria-label="Referencia de incumbentes" tabindex="0">
+        <table class="mobile-table"><thead><tr><th scope="col">Servicio</th><th scope="col">Tecnología</th><th scope="col">Velocidad</th><th scope="col">Precio desde</th></tr></thead><tbody id="incumbent-reference-body"></tbody></table>
       </div>
+    </article>
 
+    <section id="mobile-section" class="section view-block hidden" data-view="mobile">
+      <div class="section-title section-heading">
+        <div><h2>Competencia móvil</h2></div>
+      </div>
       <article class="panel mobile-filter-panel">
         <div class="mobile-filter-grid">
-          <label>Corte
-            <select id="mobile-period-filter"></select>
-          </label>
-          <label>Operador
-            <select id="mobile-operator-filter"></select>
-          </label>
-          <label>Modalidad
-            <select id="mobile-modality-filter"></select>
-          </label>
+          <label>Corte <select id="mobile-period-filter"></select></label>
+          <label>Operador <select id="mobile-operator-filter"></select></label>
+          <label>Modalidad <select id="mobile-modality-filter"></select></label>
+        </div>
+        <div class="mobile-table-head-actions">
+          <input aria-label="Buscar oferta móvil" id="mobile-search" class="search-input" type="search" placeholder="Buscar oferta" autocomplete="off" />
+          <span id="mobile-result-count" aria-live="polite"></span>
         </div>
       </article>
-
-      <div id="mobile-kpis" class="mobile-kpi-grid"></div>
-
-      <article class="panel mobile-table-panel">
-        <div class="panel-head mobile-table-head">
-          <h3>Oferta móvil consolidada</h3>
-          <div class="mobile-table-head-actions">
-            <input id="mobile-search" class="search-input mobile-table-search" type="search" placeholder="Buscar en la tabla…" autocomplete="off" />
-            <span id="mobile-result-count">—</span>
-          </div>
-        </div>
-        <div class="mobile-table-wrap">
-          <table class="mobile-table">
-            <thead id="mobile-table-head"></thead>
-            <tbody id="mobile-table-body"></tbody>
-          </table>
-        </div>
-      </article>
+      <details id="mobile-method" class="mobile-method">
+        <summary>Cómo se comparan los precios</summary>
+        <p>En pospago usamos el precio mensual. En prepago calculamos cuántas recargas completas cubren 30 días, cuánto cuestan y cuántos datos suman.</p>
+        <p>Comparamos ambos precios con FIBRAZO Hogar de 400 Mbps a $59.000 por 30 días. La diferencia se calcula sobre el precio del operador.</p>
+      </details>
+      <div id="mobile-results"></div>
     </section>
 
     <section id="fibrazo-network-section" class="section view-block hidden" data-view="network">
@@ -341,22 +330,22 @@
   </main>
 
   <script src="js/table-enhancements.js?v=20260909-27"></script>
-  <script src="js/core.js?v=20261106-integration"></script>
-  <script src="js/data.js?v=20261106-authdata02"></script>
+  <script src="js/core.js?v=20261221"></script>
+  <script src="js/data.js?v=20261221"></script>
   <script src="js/temporary-trunk-visibility.js?v=20260916-01"></script>
   <script src="js/filters.js?v=20261106-selected"></script>
   <script src="js/charts.js?v=20261106-visual"></script>
   <script src="js/territory.js?v=20260921-01"></script>
   <script src="js/comparison.js?v=20260929-05"></script>
-  <script src="js/mobile.js?v=20260909-27"></script>
-  <script src="js/table.js?v=20261020-forms082-city"></script>
-  <script src="js/operator-details.js?v=20261214-general01"></script>
+  <script src="js/mobile.js?v=20261221"></script>
+  <script src="js/table.js?v=20261221"></script>
+  <script src="js/operator-details.js?v=20261221"></script>
   <script src="js/important-pendings.js?v=20260920-01"></script>
   <script src="js/operator-navigation.js?v=108"></script>
   <script src="js/operator-deeplink.js?v=108"></script>
   <script src="js/executive-shell.js?v=20261106-reportes"></script>
   <script src="js/reports.js?v=20261217-sixcities"></script>
-  <script src="auth.js?v=20261217-corporate"></script>
+  <script src="auth.js?v=20261221-competencia"></script>
   <script src="https://fibrazo-forms.vercel.app/dashboard-chat.js?v=107" data-scope="competition"></script>
 </body>
 </html>

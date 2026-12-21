@@ -42,9 +42,11 @@
       ||state.operators.find(o=>fold(clean(o.Operador_Normalizado)||clean(o.Marca_Comercial))===fold(operator))
       ||{};
     const targetCity=clean(city)||clean(reference?.Ciudad)||clean(plans[0]?.Ciudad);
-    const research=(state.researchDetails||[]).find(r=>clean(r.ID_base)===opId&&fold(r.Ciudad_fuente)===fold(targetCity))
-      ||(state.researchDetails||[]).find(r=>fold(r.Operador_referencia)===fold(operator)&&fold(r.Ciudad_fuente)===fold(targetCity))
-      ||null;
+    const records=(state.researchDetails||[]).filter(r=>fold(r.Ciudad_fuente)===fold(targetCity)&&
+      (clean(r.ID_base)===opId||clean(r.ID_maestro_encontrado)===opId||fold(r.Operador_referencia)===fold(operator)));
+    const research=records.find(r=>clean(r.Periodo_Corte)===period)
+      ||records.filter(r=>!period||!/^\d{4}-\d{2}$/.test(clean(r.Periodo_Corte))||clean(r.Periodo_Corte)<=period)
+        .sort((a,b)=>clean(b.Periodo_Corte).localeCompare(clean(a.Periodo_Corte)))[0]||null;
     return {reference,period,plans,coverage,meta,research};
   }
 
@@ -173,50 +175,32 @@
     v=v.replace(/\s*;\s*sin suponer inclusión\b/gi,"").replace(/\s*;\s*verificar vigencia\b/gi,"").replace(/\s*\(mensaje E\d+\)/gi,"").replace(/\s*\(E\d+\)/gi,"").replace(/\s+según mensaje E\d+/gi,"").replace(/\s*;?\s*a criterio de Edu\b[^.;]*/gi,"").trim();
     return !v||/^(N\/?D|No documentado para esta cotización\.?|Condiciones no informadas en fuente\.?|No informado\.?|Por confirmar\.?)$/i.test(v)?"Sin información":v;
   }
-  function researchDetailsHtml(record){
-    const general=state.analysisView==="general";
-    if(!record&&!general) return "";
-    record=record||{};
-    const sections=[
-      ["Televisión y entretenimiento",[
-        "TV ofrecida / incluida","Tipo de televisión y medio de transmisión","Parrilla / canales",
-        "Cantidad de canales","Puntos de TV incluidos","Puntos adicionales / condiciones",
-        "Equipos / decodificador / TDT","Aplicaciones / streaming","Modalidades con TV",
-        "Costo mensual adicional de TV (COP)","Costo instalación / puntos TV (COP)"
-      ]],
-      ["Permanencia y cancelación",[
-        "Cláusula de permanencia (sí / no)","Duración de permanencia",
-        "Cargo por cancelación anticipada","Costo cláusula / penalidad (COP)",
-        "Decrecimiento del cargo por permanencia","Fórmula de cobro / condiciones de retiro",
-        "Devolución de equipos"
-      ]],
-      ["Requisitos y condiciones",[
-        "Requisitos de inscripción","Instalación / afiliación y costo","Facturación / primer pago",
-        "Plazo de instalación","Requisitos técnicos / cobertura","Cobertura / barrios",
-        "Equipos y comodato","Promociones / descuentos","Beneficios y TV"
-      ]]
+  function commercialSummary({plans,research}){
+    const field=(name)=>commercialValue(name,research?.[name]);
+    const known=(value)=>value!=="Sin información";
+    const explicitTv=field("TV ofrecida / incluida");
+    const includesTv=plans.some(r=>fold(normalizeTV(r.TV_Incluida))==="si");
+    const excludesTv=plans.length&&plans.every(r=>fold(normalizeTV(r.TV_Incluida))==="no");
+    const tv=/^(si|opcional|sin tv|no)(?:$|\s|:)/.test(fold(explicitTv))?explicitTv:includesTv?"Sí":excludesTv?"Sin TV en los planes relevados":"Por confirmar";
+    const permanence=field("Cláusula de permanencia (sí / no)");
+    const duration=field("Duración de permanencia");
+    const months=uniq(plans.map(r=>r.Permanencia_Meses).filter(v=>toNum(v)!=null));
+    const install=field("Instalación / afiliación y costo");
+    const reconnection=clean(research?.["Beneficios y TV"]).match(/\bReconexión(?: por mora)?:\s*([^\n]+)/i)?.[1]?.trim()||"Sin información";
+    const tvType=field("Tipo de televisión y medio de transmisión");
+    const fallbackType=uniq(plans.filter(r=>fold(normalizeTV(r.TV_Incluida))==="si").map(r=>tvTechnologyLabel(r,research))
+      .filter(v=>v!=="Tecnología pendiente"));
+    const costs=uniq(plans.map(r=>r.Costo_Instalacion_COP).filter(v=>toNum(v)!=null));
+    const values=[
+      ["Televisión",tv],
+      ["Tipo de TV",known(tvType)?tvType:fallbackType.join(" · ")||(includesTv?"Por confirmar":"—")],
+      ["Instalación / afiliación",known(install)?install:costs.length?costs.map(v=>toNum(v)===0?"Sin costo":formatCOP(toNum(v))).join(" · "):"Por confirmar"],
+      ["Reconexión",known(reconnection)?reconnection:"Por confirmar"],
+      ["Permanencia",known(duration)?duration:known(permanence)?permanence:
+        months.length?months.map(v=>toNum(v)===0?"Sin cláusula de permanencia":v+" meses").join(" · "):"Por confirmar"]
     ];
-    let out='<details class="fz-research-card" open><summary>Información comercial completa <span>TV · Permanencia · Inscripción · Condiciones</span></summary>';
-    let nonempty=0;
-    for(const [heading,fields] of sections){
-      const items=fields.map(label=>[label,general?commercialValue(label,record[label]):clean(record[label])]).filter(([,value])=>general||value);
-      if(!items.length) continue;
-      nonempty+=items.filter(([,v])=>v!=="Sin información").length;
-      out+='<section class="fz-research-section"><h4>'+escapeHtml(heading)+'</h4><dl>';
-      const wideFields=new Set(["Parrilla / canales","Fórmula de cobro / condiciones de retiro",
-        "Requisitos de inscripción","Requisitos técnicos / cobertura","Beneficios y TV",
-        "Promociones / descuentos","Cobertura / barrios","Instalación / afiliación y costo",
-        "Cláusula de permanencia (sí / no)"]);
-      for(const [label,value] of items){
-        const cls=(general?"fz-research-field"+(value==="Sin información"?" missing":""):(wideFields.has(label)?"fz-research-field wide":"fz-research-field"));
-        out+='<div class="'+cls+'"><dt>'+escapeHtml(label)+'</dt><dd>'+escapeHtml(value).replace(/\n/g,"<br>")+'</dd></div>';
-      }
-      out+='</dl></section>';
-    }
-    const url=safeUrl(clean(record.URL_Ficha_Base),"Sitio_Web");
-    if(url)out+='<div class="fz-research-source"><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Consultar ficha consolidada ↗</a></div>';
-    if(!nonempty&&!general) out+='<p class="fz-research-empty">Sin condiciones adicionales documentadas para este operador.</p>';
-    return out+'</details>';
+    return '<dl class="operator-commercial-summary" aria-label="Resumen comercial">'+values.map(([k,v])=>
+      '<div><dt>'+escapeHtml(k)+'</dt><dd>'+escapeHtml(v)+'</dd></div>').join("")+'</dl>';
   }
 
   function panelHtml(operator,city,planId,periodOverride="",trunkOverride="",trunkCompare=null){
@@ -247,10 +231,10 @@
     html+='<span><b>Servicio:</b> '+escapeHtml(services.join(" · ")||"—")+'</span>';
     html+='<span><b>Tecnología:</b> '+escapeHtml(technologies.join(" · ")||"No informado")+'</span>';
     html+='</div>';
+    html+=commercialSummary(d);
     html+=trunkPresenceHtml(trunks,trunkCompare);
     html+='<div class="detail-table-tools"><input type="search" class="detail-table-search" placeholder="Buscar en la tabla…" autocomplete="off"></div>';
     html+='<div class="operator-detail-table-wrap"><table class="operator-detail-table"><thead><tr><th>Plan</th><th>Servicio</th><th>Tecnología</th><th>Velocidad</th><th>Precio</th><th>Promo</th><th>Modalidad</th><th>TV</th><th>Permanencia</th></tr></thead><tbody>'+planRowsHtml(d.plans,d.research)+'</tbody></table></div>';
-    html+=researchDetailsHtml(d.research);
     html+='<div class="operator-detail-footer"><div class="operator-detail-contact">';
     if(phones.length) html+='<span>Tel. '+phones.map(escapeHtml).join(" · ")+'</span>';
     if(web) html+='<a href="'+escapeHtml(web)+'" target="_blank" rel="noopener noreferrer">Web ↗</a>';

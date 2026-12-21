@@ -48,9 +48,18 @@ Las hojas de investigación web de hogar y móvil funcionan como staging; la inf
 ## Cortes actuales
 
 - Competencia histórica: **2025-06**.
+- Competencia comercial Caribe: **2026-12**. Cartagena, Barranquilla, Santa Marta, Turbaco, Sincelejo y Montería.
+- Competencia móvil: **2026-12** por defecto, con acceso a los cortes anteriores desde el filtro.
 - Competencia web actual: **2026-09**.
 - Operación FIBRAZO / HHPP: **2026-06**.
 - Zona horaria de Base General: **America/Bogota**.
+
+### Informe ejecutivo de diciembre de 2026
+
+- `02_PLANES_HISTORICO` reúne las tarifas por ciudad, tecnología, modalidad y segmento del informe. Los registros `INC_DIC26_` forman una referencia conjunta de incumbentes para Barranquilla, Cartagena, Sincelejo y Montería. Se muestran aparte y se excluyen de los indicadores y promedios de operadores.
+- `03_PRESENCIA` incluye ISP pequeños identificados a nivel municipal. Estos registros aparecen sin precio y sin relación atribuida a una troncal.
+- `30_CONSOL_FICHAS` vincula las condiciones comerciales a ciudad, operador y corte. El detalle muestra televisión, tipo de TV, instalación o afiliación, reconexión y permanencia. Las condiciones pendientes de verificación aparecen como «Por confirmar».
+- `12_COMPETENCIA_MOVIL` presenta pospago mensual y recargas por separado. El gasto en prepago usa el número entero de recargas necesarias para cubrir 30 días. La diferencia en diciembre compara solo el precio con FIBRAZO Hogar de 400 Mbps a $59.000 por 30 días, con el precio del operador como base.
 
 ## Actualización
 

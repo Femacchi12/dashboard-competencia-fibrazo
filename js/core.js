@@ -21,7 +21,7 @@
   };
 
   FZ.state = {
-    plans: [], operators: [], researchDetails: [], coverage: [], markets: [], offers: [], metrics: [], mobile: [], importantPendings: [],
+    plans: [], incumbentReferences: [], operators: [], researchDetails: [], coverage: [], markets: [], offers: [], metrics: [], mobile: [], importantPendings: [],
     filtered: [], filteredCoverage: [],
     filters: {
       period:new Set(), city:new Set(), operator:new Set(), technology:new Set(), trunk:new Set()
@@ -41,7 +41,7 @@
     openTrunkKey:"",
     networkSearch:"",
     networkSort:{key:"Troncal_FIBRAZO",dir:1},
-    mobileView:{period:"2026-09",operator:"all",modality:"all",search:"",sort:{key:"Operador",dir:1},openKey:""},
+    mobileView:{period:"",operator:"all",modality:"all",search:"",expanded:new Set()},
     sourceHealth:{},
     indexes:{}
   };
