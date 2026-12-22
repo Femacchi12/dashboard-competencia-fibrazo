@@ -62,6 +62,7 @@
   }
 
   function renderFibrazoComparison(){
+    FZ.reportComparison?.renderView();
     const select=$("fibrazo-offer-select");
     if(!select) return;
 

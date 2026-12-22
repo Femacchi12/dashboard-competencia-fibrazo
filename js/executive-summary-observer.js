@@ -4,7 +4,7 @@
   const FZ=window.FZ;
   if(!FZ) return;
 
-  const refinementVersion="20261031-115";
+  const refinementVersion="20261221-visual";
   const visibilityRulesVersion="20260916-01";
   const visualSystemVersion="20261031-115";
   let syncing=false;

@@ -5,7 +5,7 @@
   if(!FZ) return;
   const state=FZ.state;
   const {clean,fold,escapeHtml,toNum,formatCOP,formatNum,normalizeTV,rowOperator}=FZ.u;
-  const VERSION="20260916-03";
+  const VERSION="20261221-visual";
   let processing=false;
   let scheduled=false;
 
@@ -151,8 +151,51 @@
     return '<div class="executive-insight-line '+escapeHtml(tone)+'"><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong>'+(detail?'<small>'+escapeHtml(detail)+'</small>':"")+'</div>';
   }
 
+  function marketPositionHtml(city,rows,territory){
+    const report=FZ.reportComparison;
+    const prices=rows.filter(isCurrentCommercial);
+    const comparisons=prices.map(report.compare).filter(Boolean);
+    const pricedOperators=new Set(prices.map(rowOperator).filter(Boolean));
+    const counts=(entries,index)=>new Set(entries.filter(item=>item.priceDeltas[index]>0).map(item=>rowOperator(item.row)).filter(Boolean)).size;
+    const describe=(entries,index,label,prefix="")=>{
+      if(!entries.length) return "No hay tarifas comparables de "+label+" en el alcance seleccionado.";
+      const operators=new Set(entries.map(item=>rowOperator(item.row)).filter(Boolean)).size;
+      const cheaper=counts(entries,index);
+      if(!cheaper) return prefix+"FIBRAZO iguala o mejora todas las tarifas relevadas de "+label+" ("+formatNum(operators)+" operadores).";
+      return prefix+formatNum(cheaper)+" de "+formatNum(operators)+" operadores tienen algún plan de "+label+" más económico que la referencia FIBRAZO.";
+    };
+    const sentences=[];
+    if(prices.length)sentences.push(city+" registra "+formatNum(prices.length)+" tarifas comerciales de "+formatNum(pricedOperators.size)+" operadores en el alcance seleccionado.");
+    else sentences.push("El alcance seleccionado de "+city+" no tiene tarifas comerciales para comparar.");
+    if(FZ.filters.selectedPeriodValue()===report.period){
+      const internet=comparisons.filter(item=>!item.tv),tv=comparisons.filter(item=>item.tv);
+      sentences.push(describe(internet,0,"solo internet"));
+      if(tv.length){
+        sentences.push(describe(tv,0,"internet + TV","Frente a la referencia Digital (add-on), "));
+        sentences.push(describe(tv,1,"internet + TV","Frente a la referencia con 1 Box, "));
+      }else sentences.push("La oferta de internet + TV del alcance no registra tarifas comparables.");
+      if(comparisons.length){
+        const faster=comparisons.filter(item=>item.speedDelta>0).length;
+        const equal=comparisons.filter(item=>item.speedDelta===0).length;
+        sentences.push("FIBRAZO ofrece más velocidad en "+formatNum(faster)+" de "+formatNum(comparisons.length)+" cruces de planes e iguala la velocidad en "+formatNum(equal)+".");
+      }
+    }else if(prices.length){
+      const cheapest=cheapestCommercial(prices);
+      const fzInternet=benchmarkOffer(city,false);
+      sentences.push("La tarifa más baja registrada es "+formatCOP(toNum(cheapest.Precio_Usado_COP))+" de "+rowOperator(cheapest)+".");
+      if(fzInternet){
+        const cheaper=uniqueCheaperOperators(prices,fzInternet,"internet");
+        sentences.push("La referencia de solo internet disponible en el Dash es "+formatCOP(toNum(fzInternet.Precio_COP))+". "+formatNum(cheaper.length)+" operadores tienen alguna tarifa registrada de internet por debajo de ese valor.");
+      }
+    }
+    if(territory.rows.length)sentences.push("Se registró presencia de competidores en "+formatNum(territory.competitionTrunks)+" de "+formatNum(territory.rows.length)+" troncales en el alcance.");
+    return '<section class="executive-market-position"><h4>Cómo está FIBRAZO frente al mercado</h4><ul>'+sentences.map(sentence=>'<li>'+escapeHtml(sentence)+'</li>').join("")+'</ul></section>';
+  }
+
   function managerialHtml(city){
-    const rows=state.filtered||[],t=operationalTrunks(city),leaders=topPresence(city),cheapest=cheapestCommercial(rows),subsidies=subsidyOperators(rows);
+    const market=new Set(FZ.filters.selectedMarketCities());
+    const rows=state.filtered.filter(row=>market.has(row.Ciudad)||row.Ciudad===city);
+    const t=operationalTrunks(city),leaders=topPresence(city),cheapest=cheapestCommercial(rows),subsidies=subsidyOperators(rows);
     const fzInternet=benchmarkOffer(city,false),fzTv=benchmarkOffer(city,true);
     const cheaperInternet=uniqueCheaperOperators(rows,fzInternet,"internet"),cheaperTv=uniqueCheaperOperators(rows,fzTv,"tv");
     const traditionalPct=pct(t.hhppTraditional,t.totalHhpp),noTraditionalPct=pct(t.hhppNoTraditional,t.totalHhpp);
@@ -164,13 +207,14 @@
     const priceDetail=cheapest?(formatNum(toNum(cheapest.Velocidad_Bajada_Mbps))+" Mbps · "+(clean(cheapest.Tipo_Servicio)||"servicio no informado")):"";
     const fzDetail=(fzInternet?formatNum(cheaperInternet.length)+" más baratos en Internet":"Sin referencia Internet")+" · "+(fzTv?formatNum(cheaperTv.length)+" más baratos en Internet + TV":"Sin referencia Internet + TV");
 
-    return '<div class="executive-managerial-scan">'+
+    const december=FZ.filters.selectedPeriodValue()===FZ.reportComparison.period;
+    return marketPositionHtml(city,rows,t)+'<div class="executive-managerial-scan">'+
       insight("Escala FIBRAZO",formatNum(t.rows.length)+" troncales",scopeDetail,"primary")+
       insight("Presión territorial",formatNum(t.competitionTrunks)+" troncales con competencia",formatNum(t.traditionalTrunks)+" con Tigo, Claro o Movistar · "+traditionalDetail,"territory")+
       insight("Mayor presencia competitiva",leaderText,"Presencia registrada por troncal")+
       insight("Precio comercial más bajo",cheapestText,priceDetail,"price")+
-      insight("Oferta subsidiada",subsidyText,subsidies.length?"Se mantiene fuera del benchmark comercial":"Sin subsidio registrado en el filtro")+
-      insight("Frente a FIBRAZO",fzDetail,(fzInternet?"Internet ref. "+formatCOP(toNum(fzInternet.Precio_COP)):"")+(fzTv?" · TV ref. "+formatCOP(toNum(fzTv.Precio_COP)):""),"fibrazo")+
+      (subsidies.length?insight("Oferta subsidiada",subsidyText,"Fuera de la comparación comercial"):"")+
+      (december?"":insight("Frente a FIBRAZO",fzDetail,(fzInternet?"Internet ref. "+formatCOP(toNum(fzInternet.Precio_COP)):"")+(fzTv?" · TV ref. "+formatCOP(toNum(fzTv.Precio_COP)):""),"fibrazo"))+
     '</div>';
   }
 

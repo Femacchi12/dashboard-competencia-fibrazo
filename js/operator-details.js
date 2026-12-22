@@ -218,6 +218,7 @@
     )||"Ámbito filtrado";
     const phones=uniq([d.meta.Telefono_1,d.meta.Telefono_2,d.meta.Telefono_3,d.meta.Telefono_4,d.meta.Telefono_5]);
     const web=safeUrl(d.meta.Sitio_Web,"Sitio_Web");
+    const benchmark=d.period===FZ.reportComparison?.period?FZ.reportComparison.tables(d.plans):"";
 
     let html='<article class="operator-detail-card panel">';
     html+='<div class="operator-detail-head"><div><span>DETALLE DEL OPERADOR</span><h3>'+escapeHtml(operator)+'</h3><p>'+escapeHtml(locationLabel)+' · '+escapeHtml(periodLabel)+'</p></div><button type="button" class="operator-detail-close" aria-label="Cerrar detalle">×</button></div>';
@@ -231,10 +232,13 @@
     html+='<span><b>Servicio:</b> '+escapeHtml(services.join(" · ")||"—")+'</span>';
     html+='<span><b>Tecnología:</b> '+escapeHtml(technologies.join(" · ")||"No informado")+'</span>';
     html+='</div>';
-    html+=commercialSummary(d);
+    html+='<section class="operator-detail-section"><h4>Condiciones comerciales</h4>'+commercialSummary(d)+'</section>';
+    if(benchmark)html+='<section class="operator-detail-section operator-benchmark"><h4>Comparación con FIBRAZO</h4>'+FZ.reportComparison.method+benchmark+'</section>';
     html+=trunkPresenceHtml(trunks,trunkCompare);
+    html+='<details class="operator-plans"'+(benchmark?'':' open')+'><summary>Ver planes y condiciones por plan</summary>';
     html+='<div class="detail-table-tools"><input type="search" class="detail-table-search" placeholder="Buscar en la tabla…" autocomplete="off"></div>';
     html+='<div class="operator-detail-table-wrap"><table class="operator-detail-table"><thead><tr><th>Plan</th><th>Servicio</th><th>Tecnología</th><th>Velocidad</th><th>Precio</th><th>Promo</th><th>Modalidad</th><th>TV</th><th>Permanencia</th></tr></thead><tbody>'+planRowsHtml(d.plans,d.research)+'</tbody></table></div>';
+    html+='</details>';
     html+='<div class="operator-detail-footer"><div class="operator-detail-contact">';
     if(phones.length) html+='<span>Tel. '+phones.map(escapeHtml).join(" · ")+'</span>';
     if(web) html+='<a href="'+escapeHtml(web)+'" target="_blank" rel="noopener noreferrer">Web ↗</a>';
@@ -244,7 +248,10 @@
   }
 
   function bindPanel(root,operator,city,entry){
-    root.querySelector(".operator-detail-close")?.addEventListener("click",()=>removeEntry(entry));
+    root.querySelector(".operator-detail-close")?.addEventListener("click",()=>{
+      removeEntry(entry);
+      entry.trigger?.focus();
+    });
     root.querySelector(".detail-table-search")?.addEventListener("input",event=>{
       const q=(event.target.value||"").trim().toLowerCase();
       root.querySelectorAll(".operator-detail-table tbody tr").forEach(tr=>{
@@ -280,8 +287,9 @@
     enforceLimit();
     const html=panelHtml(operator,city,planId,period,trunk,trunkCompare);
     let entry;
+    const recordsSlot=mode==="table"&&row?.closest("#table-body")?document.getElementById("records-operator-detail-slot"):null;
 
-    if(mode==="table"&&row){
+    if(mode==="table"&&row&&!recordsSlot){
       const detailRow=document.createElement("tr");
       detailRow.className="operator-detail-row";
       detailRow.dataset.detailKey=key;
@@ -302,7 +310,7 @@
       return entry;
     }
 
-    const slot=document.getElementById(slotId);
+    const slot=recordsSlot||document.getElementById(slotId);
     if(!slot) return;
     const host=document.createElement("div");
     host.className="operator-detail-instance";
@@ -310,10 +318,16 @@
     host.innerHTML=html;
     slot.appendChild(host);
     slot.classList.add("open");
-    entry={id:++sequence,key,mode:"chart",operator,city,el:host,trigger:null,slot};
+    if(recordsSlot&&trigger){
+      trigger.classList.add("expanded");
+      trigger.setAttribute("aria-expanded","true");
+      trigger.setAttribute("aria-controls",slot.id);
+    }
+    entry={id:++sequence,key,mode,operator,city,el:host,trigger,slot};
     openEntries.push(entry);
     bindPanel(host,operator,city,entry);
-    host.scrollIntoView({behavior:"smooth",block:"nearest"});
+    if(recordsSlot)host.querySelector(".operator-detail-close")?.focus({preventScroll:true});
+    host.scrollIntoView({behavior:"smooth",block:recordsSlot?"start":"nearest"});
     return entry;
   }
 

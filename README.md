@@ -61,6 +61,12 @@ Las hojas de investigación web de hogar y móvil funcionan como staging; la inf
 - `30_CONSOL_FICHAS` vincula las condiciones comerciales a ciudad, operador y corte. El detalle muestra televisión, tipo de TV, instalación o afiliación, reconexión y permanencia. Las condiciones pendientes de verificación aparecen como «Por confirmar».
 - `12_COMPETENCIA_MOVIL` presenta pospago mensual y recargas por separado. El gasto en prepago usa el número entero de recargas necesarias para cubrir 30 días. La diferencia en diciembre compara solo el precio con FIBRAZO Hogar de 400 Mbps a $59.000 por 30 días, con el precio del operador como base.
 
+### Comparación fija y resumen por ciudad
+
+- La ficha del operador, la referencia conjunta de incumbentes y **Vs. FIBRAZO** comparten la comparación fija del corte de diciembre. En solo internet se usa la velocidad FIBRAZO más cercana entre 400 Mbps a $59.000 y 600 Mbps a $69.000. Internet con TV se compara con 400 Mbps y las referencias de TV Básica Digital (add-on) a $64.000 y TV Básica con 1 Box a $72.000. Son tarifas de 30 días del informe. Cada porcentaje toma como base el precio o la velocidad del operador. Las tarifas de partida y las promociones mantienen su identificación.
+- **Ver resumen** calcula una lectura comercial al seleccionar una ciudad. Cuenta operadores con al menos un plan más barato por modalidad y cruces de velocidad a partir de las filas filtradas. Las comparaciones conjuntas de incumbentes quedan en su propio panel. El resumen territorial conserva sus indicadores y su detalle por troncal.
+- Los gráficos de rangos tienen su propia zona desplazable y las fichas de la base detallada se muestran debajo de la tabla. Las superficies, los controles y los estados del Dash se definen en `competencia-layout.css`.
+
 ## Actualización
 
 La aplicación reconsulta las siete fuentes activas cada 120 segundos mientras la pestaña está visible. La cabecera muestra la salud de carga como `Fuentes X/7`.

@@ -194,10 +194,7 @@
     const visible=FZ.filters.comparatorCities().some(city=>relevant.has(city))&&!state.filters.trunk.size&&hasIncumbentSelection;
     const allowed=rows.filter(r=>!state.filters.technology.size||state.filters.technology.has(clean(r.Tecnologia)));
     panel.classList.toggle("hidden",!(visible&&allowed.length));
-    body.innerHTML=visible?allowed.map(r=>"<tr>"+[
-      r.Tipo_Servicio,r.Tecnologia,(clean(r.Tecnologia)==="HFC"?"Desde ":"")+FZ.u.formatNum(FZ.u.toNum(r.Velocidad_Bajada_Mbps))+" Mbps",
-      FZ.u.formatCOP(FZ.u.toNum(r.Precio_Regular_COP))
-    ].map(value=>"<td>"+FZ.u.escapeHtml(value)+"</td>").join("")+"</tr>").join(""):"";
+    body.innerHTML=visible&&allowed.length?FZ.reportComparison.method+FZ.reportComparison.tables(allowed,{reference:true}):"";
   }
 
   function renderAll(){
@@ -247,6 +244,7 @@
       FZ.table?.render?.();
       renderIncumbentReference();
       renderMarketScopeSummary();
+      FZ.executiveSummary?.renderMarketSummary("general");
     }
     if(view==="reports") window.FibrazoReports?.show();
     if(view==="network") FZ.territory?.renderFibrazo?.();

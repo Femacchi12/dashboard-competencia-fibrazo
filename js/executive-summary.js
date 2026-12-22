@@ -234,7 +234,7 @@
     ensureState();
     const shell=ensureMarketShell(mode),city=selectedCity();
     if(!shell) return;
-    if(!city){shell.classList.add("hidden");shell.innerHTML="";return;}
+    if(!city||state.analysisView!==mode){shell.classList.add("hidden");shell.innerHTML="";return;}
     const key=mode==="general"?"generalOpen":"fibrazoOpen",open=!!state.executiveSummary[key],summary=marketSummary(city);
     shell.classList.remove("hidden");
     shell.innerHTML='<div class="executive-summary-head"><div><span>RESUMEN EJECUTIVO</span><h3>'+escapeHtml(city)+'</h3><small>'+escapeHtml(summary.scope||"Filtro actual de ciudad")+'</small></div><button type="button" class="btn small executive-summary-toggle" aria-expanded="'+(open?"true":"false")+'">'+(open?"Ocultar resumen":"Ver resumen")+'</button></div><div class="executive-summary-content '+(open?"":"hidden")+'">'+marketSummaryBody(summary,mode)+'</div>';
@@ -340,6 +340,7 @@
     }
   }
 
+  FZ.executiveSummary={renderMarketSummary};
   function refresh(){ensureState();wrapFunctions();renderMarketSummary("general");if(state.analysisView==="fibrazo")renderMarketSummary("fibrazo");if(state.analysisView==="compare")renderComparatorEnhancements();}
   ensureStyles();ensureState();wrapFunctions();refresh();
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",refresh,{once:true});

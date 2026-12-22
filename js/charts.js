@@ -40,7 +40,7 @@
   }
 
   function chartDefaults(){
-    Chart.defaults.color="#c8ceca";
+    Chart.defaults.color="#d0dce1";
     Chart.defaults.font.family="Montserrat, system-ui, sans-serif";
     Chart.defaults.font.size=11;
     return {
@@ -51,8 +51,8 @@
         tooltip:{backgroundColor:"#07100c",borderColor:"#1B3028",borderWidth:1,titleColor:"#F4FFF9",bodyColor:"#dce9e4"}
       },
       scales:{
-        x:{grid:{color:"rgba(27,48,40,.35)"},border:{color:"#1B3028"}},
-        y:{grid:{color:"rgba(27,48,40,.35)"},border:{color:"#1B3028"}}
+        x:{grid:{color:"#2b3d45"},border:{color:"#40535d"}},
+        y:{grid:{color:"#2b3d45"},border:{color:"#40535d"}}
       }
     };
   }
@@ -64,23 +64,9 @@
     }
   }
 
-  function setAdaptiveChartHeight(canvasId,itemCount,{min=320,row=34,max=760}={}){
-    const canvas=$(canvasId);
-    if(!canvas) return;
-    const panel=canvas.closest(".chart-panel");
-    const height=Math.max(min,Math.min(max,120+itemCount*row));
-    if(panel){
-      panel.style.height=height+"px";
-      panel.style.minHeight=height+"px";
-      panel.style.maxHeight=height+"px";
-    }
-  }
-
-  const palette=["#00F29A","#4D96FF","#FF5C70","#F5D547","#A66A3F","#FF9F43","#45D7E8","#A56EFF"];
-  function hexToRgba(hex,alpha){
-    const value=hex.replace("#","");
-    const n=parseInt(value,16);
-    return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+alpha+")";
+  function setAdaptiveChartHeight(canvasId,itemCount){
+    const frame=$(canvasId)?.closest(".chart-frame");
+    if(frame) frame.style.height=Math.max(250,96+itemCount*32)+"px";
   }
 
   function scatterCandidates(points,raw){
@@ -292,25 +278,23 @@
     const speedMap=rangeByOperator(rows,"Velocidad_Bajada_Mbps");
     const operatorOrder=[...new Set([...priceMap.keys(),...speedMap.keys()])]
       .sort(compareOperatorsTraditionalFirst);
-    const sharedColors=operatorOrder.map((_,i)=>palette[i%palette.length]);
     const priceRanges=operatorOrder.map(op=>[op,priceMap.get(op)||{min:null,max:null,count:0}]);
 
     if($("operators-chart")){
-      const colors=sharedColors;
-      setAdaptiveChartHeight("operators-chart",operatorOrder.length,{min:320,row:36,max:1400});
+      setAdaptiveChartHeight("operators-chart",operatorOrder.length);
       destroyChart("operators");
       let opt=chartDefaults();
       state.charts.operators=new Chart($("operators-chart"),{
         type:"bar",
         data:{labels:operatorOrder,datasets:[
-          {label:"Mínimo",data:priceRanges.map(x=>x[1].min),backgroundColor:colors.map(c=>hexToRgba(c,.52)),borderColor:colors,borderWidth:1,borderRadius:5},
-          {label:"Máximo",data:priceRanges.map(x=>x[1].max),backgroundColor:colors.map(c=>hexToRgba(c,.92)),borderColor:colors,borderWidth:1,borderRadius:5}
+          {label:"Mínimo",data:priceRanges.map(x=>x[1].min),backgroundColor:"#447f7a",borderRadius:4},
+          {label:"Máximo",data:priceRanges.map(x=>x[1].max),backgroundColor:"#82d3c6",borderRadius:4}
         ]},
         options:{
           ...opt,indexAxis:"y",layout:{padding:{left:8,right:10}},
           onClick:(event,elements,chart)=>openBarOperator(operatorFromBarEvent(event,elements,chart)),
           onHover:barHoverCursor,
-          plugins:{...opt.plugins,legend:{position:"bottom"},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatCOP(c.raw)}}},
+          plugins:{...opt.plugins,legend:{position:"top"},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatCOP(c.raw)}}},
           scales:{x:{...opt.scales.x,ticks:{callback:v=>"$"+Math.round(v/1000)+"k"}},y:{...opt.scales.y,ticks:{autoSkip:false,padding:8,font:{size:10}}}}
         }
       });
@@ -319,21 +303,20 @@
 
     const speedRanges=operatorOrder.map(op=>[op,speedMap.get(op)||{min:null,max:null,count:0}]);
     if($("speeds-chart")){
-      const colors=sharedColors;
-      setAdaptiveChartHeight("speeds-chart",operatorOrder.length,{min:320,row:36,max:1400});
+      setAdaptiveChartHeight("speeds-chart",operatorOrder.length);
       destroyChart("speeds");
       let opt=chartDefaults();
       state.charts.speeds=new Chart($("speeds-chart"),{
         type:"bar",
         data:{labels:operatorOrder,datasets:[
-          {label:"Mínimo",data:speedRanges.map(x=>x[1].min),backgroundColor:colors.map(c=>hexToRgba(c,.52)),borderColor:colors,borderWidth:1,borderRadius:5},
-          {label:"Máximo",data:speedRanges.map(x=>x[1].max),backgroundColor:colors.map(c=>hexToRgba(c,.92)),borderColor:colors,borderWidth:1,borderRadius:5}
+          {label:"Mínimo",data:speedRanges.map(x=>x[1].min),backgroundColor:"#4f6f96",borderRadius:4},
+          {label:"Máximo",data:speedRanges.map(x=>x[1].max),backgroundColor:"#9abcef",borderRadius:4}
         ]},
         options:{
           ...opt,indexAxis:"y",layout:{padding:{left:8,right:10}},
           onClick:(event,elements,chart)=>openBarOperator(operatorFromBarEvent(event,elements,chart)),
           onHover:barHoverCursor,
-          plugins:{...opt.plugins,legend:{position:"bottom"},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatNum(c.raw)+" Mbps"}}},
+          plugins:{...opt.plugins,legend:{position:"top"},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatNum(c.raw)+" Mbps"}}},
           scales:{x:{...opt.scales.x,title:{display:true,text:"Mbps"}},y:{...opt.scales.y,ticks:{autoSkip:false,padding:8,font:{size:10}}}}
         }
       });

@@ -26,9 +26,9 @@
     return normalized.endsWith(allowedDomain) || (!standalone && normalized === allowedException);
   };
 
-  const dashboardAppVersion = "20261221-competencia";
-  const executiveSummaryVersion = "20261031-115";
-  const executiveSummaryObserverVersion = "20261031-115";
+  const dashboardAppVersion = "20261221-visual";
+  const executiveSummaryVersion = "20261221-visual";
+  const executiveSummaryObserverVersion = "20261221-visual";
 
   const standalone = document.body.dataset.reportMode === 'standalone';
   if (!standalone) window.FibrazoExecutiveShell.init();

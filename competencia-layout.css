@@ -1,0 +1,317 @@
+/* Competition surfaces and layout. Overrides older shared dashboard rules on this page only. */
+html body.competencia-dashboard {
+  --comp-canvas: #10191f;
+  --comp-panel: #19262e;
+  --comp-inset: #142028;
+  --comp-raised: #23343e;
+  --comp-border: #3a505b;
+  --comp-text: #eff6f7;
+  --comp-muted: #bbccd2;
+  --comp-detail: #132923;
+  --comp-detail-border: #386357;
+  --comp-green: #77edb7;
+  --comp-action: #e5d2fc;
+  --comp-action-bg: #332746;
+  background: var(--comp-canvas) !important;
+  color: var(--comp-text);
+}
+
+html body.competencia-dashboard #app {
+  color: var(--comp-text);
+  padding-bottom: 32px;
+}
+
+html body.competencia-dashboard #app > :is(.section, .executive-summary-shell, #incumbent-reference) {
+  margin-block-start: clamp(20px, 2.4vw, 32px) !important;
+}
+
+html body.competencia-dashboard #app :is(.panel, .filters, .kpi-card, .compare-card, .mobile-kpi, .records, .fz-executive-card) {
+  background: var(--comp-panel) !important;
+  border-color: var(--comp-border) !important;
+  box-shadow: none !important;
+}
+
+html body.competencia-dashboard #app :is(.section-heading, .records-head) h2 {
+  color: var(--comp-text) !important;
+  font-size: clamp(20px, 2vw, 25px) !important;
+}
+
+html body.competencia-dashboard #app :is(.section-heading, .records-head) > div > span {
+  color: var(--comp-muted) !important;
+  letter-spacing: .08em;
+}
+
+html body.competencia-dashboard #app .kpi-card {
+  border-top: 2px solid var(--comp-border) !important;
+}
+
+html body.competencia-dashboard #app .kpi-card.primary {
+  border-top-color: var(--comp-green) !important;
+}
+
+html body.competencia-dashboard #app .kpi-card strong {
+  color: var(--comp-text) !important;
+}
+
+html body.competencia-dashboard #app :is(.kpi-card small, .panel-head span, .benchmark-title p, .mobile-method) {
+  color: var(--comp-muted) !important;
+}
+
+html body.competencia-dashboard #app .market-section,
+html body.competencia-dashboard #app .market-section .charts-grid {
+  background: transparent !important;
+}
+
+html body.competencia-dashboard #app .charts-grid {
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+html body.competencia-dashboard #app .chart-panel {
+  padding: clamp(12px, 1.5vw, 20px);
+  min-height: 0;
+  min-width: 0;
+}
+
+html body.competencia-dashboard #app .chart-panel .panel-head {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+html body.competencia-dashboard #app .chart-panel h3 {
+  font-size: 15px;
+}
+
+.chart-viewport {
+  max-height: min(58vh, 470px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--comp-border) var(--comp-inset);
+}
+
+.chart-frame {
+  height: clamp(240px, 30vw, 350px);
+  min-width: 0;
+  position: relative;
+}
+
+html body.competencia-dashboard #app .chart-frame canvas {
+  max-height: none !important;
+  max-width: 100%;
+}
+
+html body.competencia-dashboard #app #incumbent-reference,
+html body.competencia-dashboard #app #report-fibrazo-comparison {
+  padding: clamp(14px, 2vw, 24px);
+  border-top: 2px solid #6b92a5 !important;
+}
+
+html body.competencia-dashboard #app #report-fibrazo-comparison {
+  margin-bottom: 18px;
+}
+
+.benchmark-title h3 { margin: 0 0 4px; font-size: 19px; }
+.benchmark-title p { margin: 0 0 12px; line-height: 1.5; }
+.benchmark-method { margin-block: 8px 14px; color: var(--comp-muted); }
+.benchmark-method summary,
+.operator-plans > summary {
+  color: var(--comp-action);
+  cursor: pointer;
+  width: fit-content;
+  padding-block: 4px;
+}
+.benchmark-method p { max-width: 82ch; margin-block: 5px 12px; }
+.benchmark-group { margin-block: 12px; min-width: 0; }
+.benchmark-group:last-child { margin-bottom: 0; }
+.benchmark-group-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+.benchmark-group-head h4 { font-size: 14px; margin: 0; }
+.benchmark-group-head span { font-size: 12px; color: var(--comp-muted); }
+.benchmark-table-wrap {
+  overflow: auto;
+  max-height: 465px;
+  border: 1px solid var(--comp-border);
+  border-radius: 9px;
+  scrollbar-color: var(--comp-border) var(--comp-inset);
+  overscroll-behavior: contain;
+}
+.benchmark-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--comp-text);
+  background: var(--comp-inset);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.benchmark-table :is(th, td) { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--comp-border); }
+.benchmark-table th { position: sticky; top: 0; z-index: 1; background: var(--comp-raised); white-space: normal; }
+.benchmark-table td { white-space: nowrap; }
+.benchmark-table tr:last-child td { border-bottom: 0; }
+.benchmark-table td small { display: block; color: var(--comp-muted); font-size: 11px; margin-top: 3px; }
+.benchmark-table th.benchmark-fibrazo-column { color: var(--comp-green); }
+.benchmark-delta { display: inline-block; margin-inline-start: 7px; font-weight: 650; font-size: .88em; }
+.benchmark-delta.advantage { color: var(--comp-green); }
+.benchmark-delta.disadvantage { color: #ffaca9; }
+.benchmark-delta.equal { color: var(--comp-muted); }
+.benchmark-more { margin-top: 8px; }
+
+html body.competencia-dashboard #app :is(.executive-summary-toggle, .operator-detail-close, .benchmark-more, .show-more-rows) {
+  background: var(--comp-action-bg) !important;
+  border: 1px solid #7d629a !important;
+  color: var(--comp-action) !important;
+}
+html body.competencia-dashboard #app :is(.executive-summary-toggle, .operator-detail-close, .benchmark-more, .show-more-rows):hover {
+  background: #49365e !important;
+}
+html body.competencia-dashboard #app :is(button, summary, a, input, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--comp-green) !important;
+  outline-offset: 3px;
+}
+
+html body.competencia-dashboard #app #table-scroll thead th {
+  background: var(--comp-raised) !important;
+  border-color: var(--comp-border) !important;
+}
+html body.competencia-dashboard #app #table-scroll tbody td {
+  background: var(--comp-inset) !important;
+  border-color: var(--comp-border) !important;
+}
+html body.competencia-dashboard #app #table-scroll tbody tr:nth-child(even):not(.operator-detail-row) > td {
+  background: var(--comp-panel) !important;
+}
+html body.competencia-dashboard #app #table-scroll tbody tr:has(.operator-detail-trigger.expanded) > td {
+  background: var(--comp-detail) !important;
+}
+html body.competencia-dashboard #app #table-scroll .operator-detail-trigger {
+  color: var(--comp-action) !important;
+}
+html body.competencia-dashboard #app #table-scroll .operator-detail-trigger .operator-toggle-arrow {
+  color: inherit !important;
+}
+
+html body.competencia-dashboard #app .operator-detail-slot.open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 14px;
+}
+.operator-detail-instance { min-width: 0; scroll-margin-top: 18px; }
+html body.competencia-dashboard #app .operator-detail-card {
+  background: var(--comp-detail) !important;
+  border: 1px solid var(--comp-detail-border) !important;
+  border-left: 4px solid var(--comp-green) !important;
+  border-radius: 13px !important;
+  padding: clamp(14px, 2vw, 22px) !important;
+  min-width: 0;
+}
+html body.competencia-dashboard #app .operator-detail-card :is(.operator-detail-head, .operator-detail-kpis, .operator-detail-tags) {
+  background: transparent !important;
+  border-color: var(--comp-detail-border) !important;
+}
+html body.competencia-dashboard #app .operator-detail-head h3 {
+  font-size: clamp(20px, 2.3vw, 28px) !important;
+  color: var(--comp-text) !important;
+}
+html body.competencia-dashboard #app .operator-detail-head p { color: var(--comp-muted) !important; font-size: 13px; }
+html body.competencia-dashboard #app .operator-detail-kpis {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 150px),1fr)) !important;
+}
+html body.competencia-dashboard #app .operator-detail-kpis > div {
+  background: #203b34 !important;
+  border-color: var(--comp-detail-border) !important;
+  padding: 10px 12px !important;
+}
+html body.competencia-dashboard #app .operator-detail-kpis :is(span,b) { color: var(--comp-text) !important; }
+html body.competencia-dashboard #app .operator-detail-tags > span { background: transparent !important; }
+.operator-detail-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--comp-detail-border); }
+.operator-detail-section > h4 { margin: 0 0 9px; font-size: 17px; }
+html body.competencia-dashboard #app .operator-commercial-summary {
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--comp-detail-border);
+  border-radius: 9px;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,125px),1fr));
+  overflow: hidden;
+}
+html body.competencia-dashboard #app .operator-commercial-summary > div {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: #203b34;
+}
+html body.competencia-dashboard #app .operator-commercial-summary dt { font-size: 12px; color: var(--comp-muted); }
+html body.competencia-dashboard #app .operator-commercial-summary dd { font-size: 13px; color: var(--comp-text); }
+html body.competencia-dashboard #app .operator-trunk-disclosure,
+html body.competencia-dashboard #app .operator-plans {
+  background: transparent !important;
+  border-color: var(--comp-detail-border) !important;
+  margin-block: 14px;
+}
+.operator-plans { padding-block: 9px; border-top: 1px solid var(--comp-detail-border); }
+
+html body.competencia-dashboard #app :is(#general-executive-summary, #fibrazo-city-executive-summary) {
+  border-top: 2px solid var(--comp-green) !important;
+  overflow: hidden;
+}
+html body.competencia-dashboard #app :is(#general-executive-summary, #fibrazo-city-executive-summary) :is(.executive-summary-head, .executive-summary-content, .executive-narrative, .executive-narrative-section, .executive-managerial-scan, .executive-trunk-highlights, .executive-trunk-disclosure, .executive-trunk-disclosure > summary, .executive-trunk-disclosure-body, .executive-trunk-list) {
+  background: var(--comp-panel) !important;
+  border-color: var(--comp-border) !important;
+}
+html body.competencia-dashboard #app .executive-summary-head { padding: 16px clamp(14px,2vw,24px) !important; }
+html body.competencia-dashboard #app .executive-summary-head h3 { font-size: clamp(20px,2vw,26px) !important; }
+html body.competencia-dashboard #app .executive-summary-head small { color: var(--comp-muted) !important; }
+.executive-market-position {
+  margin-bottom: 14px;
+  padding: clamp(13px, 2vw, 20px);
+  border: 1px solid var(--comp-detail-border);
+  border-left: 3px solid var(--comp-green);
+  border-radius: 9px;
+  background: var(--comp-detail);
+}
+.executive-market-position h4 { margin: 0 0 8px; font-size: 17px; color: var(--comp-text); }
+.executive-market-position ul { margin: 0; padding-inline-start: 19px; }
+.executive-market-position li { padding-block: 3px; line-height: 1.5; color: var(--comp-text); }
+.executive-market-position li::marker { color: var(--comp-green); }
+html body.competencia-dashboard #app .executive-managerial-scan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)) !important;
+  gap: 9px;
+}
+html body.competencia-dashboard #app .executive-managerial-scan .executive-insight-line {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  align-content: start;
+  gap: 5px !important;
+  border: 1px solid var(--comp-border) !important;
+  border-radius: 8px;
+  padding: 11px 12px !important;
+  background: var(--comp-inset) !important;
+}
+html body.competencia-dashboard #app .executive-insight-line > span::before { content: none; }
+html body.competencia-dashboard #app .executive-insight-line > strong { color: var(--comp-text) !important; }
+html body.competencia-dashboard #app .executive-insight-line > small { color: var(--comp-muted) !important; }
+html body.competencia-dashboard #app :is(.executive-trunk-highlights > div, .executive-trunk-row) {
+  background: var(--comp-inset) !important;
+  border-color: var(--comp-border) !important;
+}
+html body.competencia-dashboard #app :is(.mobile-table, .operator-detail-table) thead th {
+  background: var(--comp-raised) !important;
+  color: var(--comp-text) !important;
+  border-color: var(--comp-border) !important;
+}
+html body.competencia-dashboard #app :is(.mobile-table, .operator-detail-table) tbody td {
+  background: var(--comp-inset) !important;
+  color: var(--comp-text) !important;
+  border-color: var(--comp-border) !important;
+}
+
+@media (max-width: 850px) {
+  html body.competencia-dashboard #app .charts-grid { grid-template-columns: minmax(0,1fr); }
+  html body.competencia-dashboard #app .chart-panel.wide { grid-column: 1; }
+  .chart-viewport { max-height: 390px; }
+}
+@media (max-width: 560px) {
+  .benchmark-table :is(th, td) { padding: 8px; }
+  .benchmark-table { min-width: 470px; }
+}
