@@ -178,7 +178,9 @@
         strataDetailHtml(metric)+
         '<div class="detail-table-tools"><input type="search" class="detail-table-search trunk-detail-search" placeholder="Buscar en la tabla…" autocomplete="off"></div>'+
         '<div class="trunk-competitors-wrap">'+
-          '<table class="trunk-competitors-table"><thead><tr><th>Operador</th><th>Tecnología</th><th>Barrios</th><th>Precio mín.</th><th>Velocidad máx.</th></tr></thead>'+
+          '<table class="trunk-competitors-table" data-rendered-sort><thead><tr>'+
+          ["Operador","Tecnología","Barrios","Precio mín.","Velocidad máx."].map((label,index)=>
+            FZ.u.tableSortHeader(label,String(index),null,{numeric:index>=3})).join("")+'</tr></thead>'+
           '<tbody>'+(
             competitors.length?competitors.map(c=>
               '<tr><td><strong>'+escapeHtml(c.operator)+'</strong></td>'+

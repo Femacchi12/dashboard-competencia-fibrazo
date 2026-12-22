@@ -235,6 +235,13 @@
 
     const body=$("fibrazo-compare-body");
     if(body){
+      const table=body.closest("table");
+      const headers=table?.tHead?.rows[0];
+      if(headers&&!table.hasAttribute("data-rendered-sort")){
+        table.setAttribute("data-rendered-sort","");
+        headers.innerHTML=[...headers.cells].map((cell,index)=>FZ.u.tableSortHeader(cell.textContent,String(index),null,
+          {numeric:index>=2&&index<=6})).join("");
+      }
       body.innerHTML=rows.length?rows.map(r=>{
         const p=toNum(r.Precio_Usado_COP),s=toNum(r.Velocidad_Bajada_Mbps);
         const benchmark=benchmarkFor(r);
@@ -259,6 +266,7 @@
       }).join(""):'<tr><td colspan="9" class="detail-empty">Sin competidores compatibles con los filtros actuales.</td></tr>';
     }
 
+    if(body) window.dispatchEvent(new CustomEvent("fibrazo:comparison-table-rendered",{detail:body.closest("table")}));
     const search=$("fz-table-search");
     const applySearch=()=>{
       if(!body||!search) return;

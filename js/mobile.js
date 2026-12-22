@@ -92,17 +92,27 @@
     if(compare)columns.push("Fibrazo Hogar","Diferencia");
     const ordered=[...rows].sort((a,b)=>a.Operador.localeCompare(b.Operador,"es")||
       (isPre?(toNum(a.GB)??Infinity)-(toNum(b.GB)??Infinity):0)||toNum(a.Precio_COP)-toNum(b.Precio_COP));
-    const expanded=state.mobileView.expanded.has(name);
-    const visible=expanded?ordered:ordered.slice(0,previewLimit);
     const sequence=new Map();
-    const body=visible.map(row=>{
+    const entries=ordered.map(row=>{
       const m=metrics(row,compare);
+      const benefit=clean(row.Plan_Referencia)||clean(row.Apps_Beneficios);
+      const gb=fold(row.Datos_Ilimitados)==="si"?Infinity:m.gb;
+      const number=(sequence.get(row.Operador)||0)+1;
+      sequence.set(row.Operador,number);
+      const values=isPre?[row.Operador,benefit,gb,m.days,m.price,m.reloads,m.reloads?gb===Infinity?Infinity:m.totalGB:null,m.monthly]:
+        [number,row.Operador,benefit,gb,m.price];
+      if(compare) values.push(reference,m.delta);
+      return {row,m,number,values};
+    });
+    const sort=state.mobileView.sorts.get(name);
+    if(sort&&columns[sort.key]) entries.sort((a,b)=>FZ.u.compareSortValues(a.values[sort.key],b.values[sort.key],sort.dir));
+    const expanded=state.mobileView.expanded.has(name);
+    const visible=expanded?entries:entries.slice(0,previewLimit);
+    const body=visible.map(({row,m,number})=>{
       const cells=[esc(row.Operador),features(row)+notes(row),esc(dataLabel(row,m.gb))];
       if(isPre)cells.push(m.days?formatNum(m.days)+(m.days===1?" día":" días"):"—",formatCOP(m.price),m.reloads??"—",
         m.reloads?esc(dataLabel(row,m.totalGB)):"—",formatCOP(m.monthly));
       else {
-        const number=(sequence.get(row.Operador)||0)+1;
-        sequence.set(row.Operador,number);
         cells.unshift(number);
         cells.push(formatCOP(m.price));
       }
@@ -116,12 +126,18 @@
       }).join("")+"</tr>";
     }).join("");
     const toggle=ordered.length>previewLimit?'<button type="button" data-mobile-expand="'+esc(name)+'" aria-expanded="'+expanded+'">'+(expanded?"Ver menos":"Ver más")+'</button>':"";
-    return '<article class="panel mobile-table-panel"><div class="panel-head mobile-table-head"><h3>'+esc(title)+'</h3></div>'+
+    const selected=sort&&columns[sort.key]?sort.key:"";
+    const compactSort='<div class="mobile-compact-sort"><label>Ordenar por <select data-mobile-sort-select>'+
+      '<option value="">Orden inicial</option>'+columns.map((label,key)=>'<option value="'+key+'"'+
+      (String(key)===selected?' selected':'')+'>'+esc(label)+'</option>').join("")+'</select></label>'+
+      '<button type="button" class="table-sort-button" data-mobile-sort-direction'+(selected===""?' disabled':'')+
+      ' aria-label="Cambiar sentido del orden">'+(selected===""?"↕":sort.dir===1?"↑ Ascendente":"↓ Descendente")+'</button></div>';
+    return '<article class="panel mobile-table-panel" data-mobile-group="'+esc(name)+'"><div class="panel-head mobile-table-head"><h3>'+esc(title)+'</h3></div>'+compactSort+
       '<div class="mobile-table-wrap"><table class="mobile-table" role="table" aria-label="'+esc(title)+'"><thead role="rowgroup"><tr role="row">'+
       columns.map((label,j)=>{
         const benefit=isPre?j===1:j===2;
         const number=isPre?j>=2:j===0||j>=3;
-        return '<th role="columnheader" scope="col"'+(benefit?' class="mobile-benefits"':number?' class="mobile-number"':'')+'>'+esc(label)+'</th>';
+        return FZ.u.tableSortHeader(label,String(j),sort,{className:benefit?"mobile-benefits":number?"mobile-number":""});
       }).join("")+'</tr></thead><tbody role="rowgroup">'+body+'</tbody></table></div>'+
       '<div class="mobile-table-pagination"><span>'+visible.length+' de '+ordered.length+'</span>'+toggle+'</div></article>';
   }
@@ -142,6 +158,25 @@
     const count=$("mobile-result-count");
     if(count)count.textContent=formatNum(rows.length)+(rows.length===1?" registro":" registros");
     $("mobile-method-benchmark")?.classList.toggle("hidden",!compare);
+    root.querySelectorAll("[data-mobile-group]").forEach(panel=>{
+      const name=panel.dataset.mobileGroup;
+      const sorts=state.mobileView.sorts;
+      const selector=panel.querySelector("[data-mobile-sort-select]");
+      const direction=panel.querySelector("[data-mobile-sort-direction]");
+      function apply(sort,target){
+        if(sort) sorts.set(name,sort);
+        else sorts.delete(name);
+        renderResults();
+        [...root.querySelectorAll("[data-mobile-group]")].find(item=>item.dataset.mobileGroup===name)
+          ?.querySelector(target)?.focus({preventScroll:true});
+      }
+      selector.onchange=()=>apply(selector.value===""?null:{key:selector.value,dir:1},"[data-mobile-sort-select]");
+      direction.onclick=()=>apply(FZ.u.nextTableSort(sorts.get(name),selector.value),"[data-mobile-sort-direction]");
+      panel.querySelectorAll("[data-sort-column]").forEach(button=>button.onclick=()=>{
+        const key=button.dataset.sortColumn;
+        apply(FZ.u.nextTableSort(sorts.get(name),key),'[data-sort-column="'+key+'"]');
+      });
+    });
     root.querySelectorAll("[data-mobile-expand]").forEach(button=>{
       button.onclick=()=>{
         const name=button.dataset.mobileExpand;

@@ -311,9 +311,9 @@
     state.tableSearch="";
     if($("table-search")) $("table-search").value="";
     state.expanded=false;
-    state.sort={key:"Grupo_Operador",dir:1};
+    state.sort={key:"",dir:1};
     state.comparison={level:"city",periods:new Set(["2026-09"]),items:new Set(),cityFilter:"all",search:""};
-    state.mobileView={period:"",operator:"all",modality:"all",search:"",expanded:new Set()};
+    state.mobileView={period:"",operator:"all",modality:"all",search:"",expanded:new Set(),sorts:new Map()};
     FZ.filters.renderCityQuickbar();
     FZ.filters.renderFilters();
     FZ.filters.apply();

@@ -48,8 +48,9 @@
     }).join("");
     const item=reference?(sorted.length===1?"referencia":"referencias"):(sorted.length===1?"plan":"planes");
     return '<section class="benchmark-group"><div class="benchmark-group-head"><h4>'+title+'</h4><span>'+formatNum(sorted.length)+' '+item+'</span></div>'+
-      '<div class="benchmark-table-wrap" role="region" tabindex="0" aria-label="Comparación de '+title.toLowerCase()+'"><table class="benchmark-table"><thead><tr>'+
-      columns.map((label,index)=>'<th scope="col"'+(index>=firstFibrazoColumn?' class="benchmark-fibrazo-column"':'')+'>'+label+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div class="benchmark-table-wrap" role="region" tabindex="0" aria-label="Comparación de '+title.toLowerCase()+'"><table class="benchmark-table" data-rendered-sort><thead><tr>'+
+      columns.map((label,index)=>FZ.u.tableSortHeader(label,String(index),null,
+        {className:index>=firstFibrazoColumn?"benchmark-fibrazo-column":"",numeric:index>(identify?1:0)})).join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
       (sorted.length>10?'<button type="button" class="btn small benchmark-more" aria-expanded="false">Ver más planes</button>':'')+'</section>';
   }
 

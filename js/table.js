@@ -153,6 +153,8 @@
     return (r._plans||[]).some(plan=>Object.values(plan).some(value=>fold(value).includes(q)));
   }
 
+  const numericColumns=new Set(["Precio_Min_COP","Precio_Max_COP","Velocidad_Min_Mbps","Velocidad_Max_Mbps"]);
+
   function tableRows(){
     const q=fold(state.tableSearch);
     const columns=currentColumns();
@@ -160,11 +162,10 @@
     const rows=base.filter(r=>rowMatchesSearch(r,q,columns));
     const {key,dir}=state.sort;
     return [...rows].sort((a,b)=>{
-      if(key==="Periodo_Label") return (FZ.u.periodSortValue(a.Periodo_Corte)-FZ.u.periodSortValue(b.Periodo_Corte))*dir;
-      if(key==="Grupo_Operador") return compareOperatorsTraditionalFirst(a,b)*dir;
-      const an=toNum(a[key]),bn=toNum(b[key]);
-      if(an!=null&&bn!=null) return (an-bn)*dir;
-      return clean(a[key]).localeCompare(clean(b[key]),"es",{numeric:true})*dir;
+      if(!key) return compareOperatorsTraditionalFirst(a,b);
+      const value=row=>key==="Periodo_Label"?(row.Periodo_Corte?FZ.u.periodSortValue(row.Periodo_Corte):null):
+        numericColumns.has(key)?toNum(row[key]):row[key];
+      return FZ.u.compareSortValues(value(a),value(b),dir);
     });
   }
 
@@ -225,7 +226,7 @@
         if(state.tableMode===mode) return;
         state.tableMode=mode;
         state.expanded=false;
-        state.sort={key:"Grupo_Operador",dir:1};
+        state.sort={key:"",dir:1};
         state.hiddenColumns.clear();
         FZ.details?.pruneTableEntries?.();
         syncModeUi();
@@ -243,16 +244,17 @@
     FZ.details?.pruneTableEntries?.();
     const rows=tableRows(),cols=currentColumns().filter(([k])=>!state.hiddenColumns.has(k));
 
-    const numericColumns=new Set(["Precio_Min_COP","Precio_Max_COP","Velocidad_Min_Mbps","Velocidad_Max_Mbps"]);
     const cellClass=key=>numericColumns.has(key)?' class="competition-number"':"";
-    head.innerHTML="<tr>"+cols.map(([k,l])=>'<th'+cellClass(k)+' data-key="'+escapeHtml(k)+'">'+escapeHtml(l)+(state.sort.key===k?'<span class="sort-mark">'+(state.sort.dir===1?"▲":"▼")+"</span>":"")+"</th>").join("")+"</tr>";
-    head.querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{
-      const k=th.dataset.key;
-      if(state.sort.key===k) state.sort.dir*=-1; else state.sort={key:k,dir:1};
+    head.innerHTML="<tr>"+cols.map(([key,label])=>FZ.u.tableSortHeader(label,key,state.sort,
+      {className:numericColumns.has(key)?"competition-number":""})).join("")+"</tr>";
+    head.querySelectorAll(".table-sort-button").forEach(button=>button.onclick=()=>{
+      const key=button.dataset.sortColumn;
+      state.sort=FZ.u.nextTableSort(state.sort,key);
       render();
-    }));
+      [...head.querySelectorAll(".table-sort-button")].find(item=>item.dataset.sortColumn===key)?.focus({preventScroll:true});
+    });
 
-    const shown=state.expanded?rows:diverseInitialRows(rows,10);
+    const shown=state.expanded?rows:state.sort.key?rows.slice(0,10):diverseInitialRows(rows,10);
     body.innerHTML=shown.map(r=>'<tr data-summary-key="'+escapeHtml(r._groupKey)+'">'+cols.map(([k])=>"<td"+cellClass(k)+">"+formatCell(k,r[k],r)+"</td>").join("")+"</tr>").join("");
 
     if($("more-btn")){

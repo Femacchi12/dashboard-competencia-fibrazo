@@ -38,6 +38,8 @@ Las hojas de investigación web de hogar y móvil funcionan como staging; la inf
 
 ## Reglas vigentes
 
+- Los encabezados de las tablas interactivas de Internet Hogar y Móvil alternan entre orden ascendente y descendente. Los indicadores numéricos se ordenan por su valor, los textos por orden alfabético en español y las celdas sin dato quedan al final. El orden se aplica antes de limitar las filas iniciales. En móvil con pantalla angosta, el control «Ordenar por» reemplaza los encabezados visibles.
+
 - En el Dash, FTTH es la tecnología predeterminada cuando el registro de acceso fijo no especifica una tecnología inequívoca. HFC se muestra cuando el registro identifica HFC o DOCSIS. Se conservan los accesos inalámbricos identificados explícitamente. La regla se aplica al cargar planes, cobertura y operadores desde la Base General.
 - Cuando un plan incluye TV y el medio de transmisión no está especificado, el Dash muestra Coaxial. WiFi y App se muestran cuando están indicados. Si la fuente identifica varios medios, se conservan en el detalle comercial. La clasificación se aplica a la vista del Dash sin escribir en la Base General.
 

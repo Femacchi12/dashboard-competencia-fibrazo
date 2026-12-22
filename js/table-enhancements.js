@@ -129,6 +129,60 @@
   `;
   document.head.appendChild(style);
 
+  function renderedValue(cell,numeric){
+    const text=cell.querySelector("[data-operator]")?.dataset.operator||cell.textContent.trim();
+    if(!numeric) return text;
+    if(text.startsWith("=")) return 0;
+    const match=text.match(/^\s*(?:desde\s+)?([+-]?)\s*\$?\s*(\d+(?:[.,]\d+)*)/i);
+    return match?window.FZ.u.toNum(match[1]+match[2]):null;
+  }
+
+  function sortRenderedTable(table,header){
+    const headers=[...header.parentElement.cells];
+    const column=header.cellIndex;
+    const numeric=header.querySelector("button").hasAttribute("data-sort-number");
+    const dir=header.getAttribute("aria-sort")==="descending"?-1:1;
+    const benchmark=table.closest(".benchmark-group");
+    const expanded=benchmark?.querySelector(".benchmark-more")?.getAttribute("aria-expanded")==="true";
+
+    for(const body of table.tBodies){
+      const records=[...body.rows].filter(row=>row.cells.length===headers.length).map(row=>({
+        row,value:renderedValue(row.cells[column],numeric),
+        detail:row.nextElementSibling?.classList.contains("operator-detail-row")?row.nextElementSibling:null
+      }));
+      records.sort((a,b)=>window.FZ.u.compareSortValues(a.value,b.value,dir));
+      records.forEach(({row,detail},index)=>{
+        if(benchmark){
+          row.classList.toggle("benchmark-extra",index>=10);
+          row.classList.toggle("hidden",index>=10&&!expanded);
+        }
+        body.append(row);
+        if(detail)body.append(detail);
+      });
+    }
+  }
+
+  document.addEventListener("click",event=>{
+    const button=event.target.closest?.(".table-sort-button");
+    const table=button?.closest("table[data-rendered-sort]");
+    if(!table) return;
+    const header=button.closest("th");
+    const dir=header.getAttribute("aria-sort")==="ascending"?-1:1;
+    for(const cell of header.parentElement.cells){
+      cell.removeAttribute("aria-sort");
+      cell.querySelector(".table-sort-icon").textContent="↕";
+    }
+    header.setAttribute("aria-sort",dir===1?"ascending":"descending");
+    button.querySelector(".table-sort-icon").textContent=dir===1?"↑":"↓";
+    sortRenderedTable(table,header);
+  });
+
+  window.addEventListener("fibrazo:comparison-table-rendered",event=>{
+    const table=event.detail;
+    const header=table?.tHead?.querySelector("[aria-sort]");
+    if(header) sortRenderedTable(table,header);
+  });
+
   window.addEventListener("fibrazo:table-rendered", scheduleEnhance);
   window.addEventListener("fibrazo:columns-rendered", scheduleEnhance);
   window.addEventListener("resize", scheduleEnhance);

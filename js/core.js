@@ -32,7 +32,7 @@
     tableSearch:"",
     tableMode:"offer",
     expanded:false,
-    sort:{key:"Grupo_Operador",dir:1},
+    sort:{key:"",dir:1},
     hiddenColumns:new Set(),
     charts:{},
     loading:false,
@@ -41,7 +41,7 @@
     openTrunkKey:"",
     networkSearch:"",
     networkSort:{key:"Troncal_FIBRAZO",dir:1},
-    mobileView:{period:"",operator:"all",modality:"all",search:"",expanded:new Set()},
+    mobileView:{period:"",operator:"all",modality:"all",search:"",expanded:new Set(),sorts:new Map()},
     sourceHealth:{},
     indexes:{}
   };
@@ -197,8 +197,31 @@
     '</div>';
   }
 
+  const tableCollator=new Intl.Collator("es",{numeric:true,sensitivity:"base"});
+
+  function compareSortValues(left,right,dir){
+    const missing=value=>value==null||/^(?:—|–|-|no informado|sin dato)?$/i.test(clean(value));
+    if(missing(left)) return missing(right)?0:1;
+    if(missing(right)) return -1;
+    if(typeof left==="number"&&typeof right==="number") return dir*(left<right?-1:left>right?1:0);
+    return dir*tableCollator.compare(left,right);
+  }
+
+  function nextTableSort(sort,key){
+    return {key,dir:sort?.key===key?-sort.dir:1};
+  }
+
+  function tableSortHeader(label,key,sort,{className="",numeric=false}={}){
+    const order=sort?.key===key?(sort.dir===1?"ascending":"descending"):"";
+    return '<th scope="col" role="columnheader" class="'+escapeHtml(className)+'" data-key="'+escapeHtml(key)+'"'+
+      (order?' aria-sort="'+order+'"':"")+'><button type="button" class="table-sort-button" data-sort-column="'+escapeHtml(key)+'"'+
+      (numeric?' data-sort-number="true"':"")+'><span>'+escapeHtml(label)+'</span><span class="table-sort-icon" aria-hidden="true">'+
+      (order==="ascending"?"↑":order==="descending"?"↓":"↕")+'</span></button></th>';
+  }
+
   FZ.u = {
     $,clean,fold,escapeHtml,toNum,formatCOP,formatNum,formatPct,pctVs,normalizeTV,
+    compareSortValues,nextTableSort,tableSortHeader,
     periodValue,formatPeriod,periodSortValue,formatYearMonth,safeUrl,linkCell,phoneCell,rowOperator,traditionalOperatorPresence,operatorPriorityRank,compareOperatorsTraditionalFirst,isInheritedCoverageRow,competitiveCoverageAllowed,trunkCompetitiveSummaryHtml
   };
 

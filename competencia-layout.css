@@ -728,3 +728,50 @@ html body.competencia-dashboard #app .mobile-table-pagination button {
 @media (max-width: 520px) {
   #mobile-results .mobile-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+.table-sort-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.table-sort-button > span:first-child { min-width: 0; }
+.table-sort-icon { flex: none; color: var(--comp-muted); font: 700 11px/1 system-ui, sans-serif; }
+.table-sort-button:hover .table-sort-icon,
+th[aria-sort] .table-sort-icon { color: var(--comp-green); }
+th[aria-sort] .table-sort-button { font-weight: 750; }
+.mobile-compact-sort { display: none; }
+
+@media (max-width: 960px) {
+  .mobile-compact-sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .mobile-compact-sort label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .mobile-compact-sort select, .mobile-compact-sort button {
+    max-width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid var(--comp-border);
+    border-radius: 8px;
+    color: var(--comp-text);
+    font-size: 12px;
+  }
+  .mobile-compact-sort button { width: auto; }
+  .mobile-compact-sort button:disabled { opacity: .5; cursor: default; }
+}

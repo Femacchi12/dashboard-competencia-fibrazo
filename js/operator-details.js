@@ -263,7 +263,10 @@
     html+=trunkPresenceHtml(trunks,trunkCompare);
     html+='<details class="operator-plans"'+(benchmark?'':' open')+'><summary>Ver planes y condiciones por plan</summary>';
     html+='<div class="detail-table-tools"><input type="search" class="detail-table-search" placeholder="Buscar en la tabla…" autocomplete="off"></div>';
-    html+='<div class="operator-detail-table-wrap"><table class="operator-detail-table"><thead><tr><th>Plan</th><th>Servicio</th><th>Tecnología</th><th>Velocidad</th><th>Precio</th><th>Promo</th><th>Modalidad</th><th>TV</th><th>Permanencia</th></tr></thead><tbody>'+planRowsHtml(d.plans,d.research)+'</tbody></table></div>';
+    html+='<div class="operator-detail-table-wrap"><table class="operator-detail-table" data-rendered-sort><thead><tr>'+
+      ["Plan","Servicio","Tecnología","Velocidad","Precio","Promo","Modalidad","TV","Permanencia"].map((label,index)=>
+        FZ.u.tableSortHeader(label,String(index),null,{numeric:[3,4,5,8].includes(index)})).join("")+
+      '</tr></thead><tbody>'+planRowsHtml(d.plans,d.research)+'</tbody></table></div>';
     html+='</details>';
     html+='<div class="operator-detail-footer"><div class="operator-detail-contact">';
     if(phones.length) html+='<span>Tel. '+phones.map(escapeHtml).join(" · ")+'</span>';
