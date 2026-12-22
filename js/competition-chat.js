@@ -34,8 +34,11 @@
   document.head.append(style);
   trigger.hidden=true;
   trigger.setAttribute("aria-haspopup","dialog");
+  trigger.setAttribute("aria-controls","fbz-competition-dialog");
+  trigger.setAttribute("aria-expanded","false");
   overlay.hidden=true;
   title.id="fbz-chat-title";
+  panel.id="fbz-competition-dialog";
   panel.setAttribute("role","dialog");
   panel.setAttribute("aria-modal","true");
   panel.setAttribute("aria-labelledby",title.id);
@@ -178,7 +181,11 @@
   }
   form.onsubmit=event=>{event.preventDefault();const question=input.value.trim();if(question)ask(question);};
   city.onchange=()=>{lastQuery=null;};
-  function hide(){overlay.hidden=true;opener?.focus();}
+  function hide(){
+    overlay.hidden=true;
+    trigger.setAttribute("aria-expanded","false");
+    opener?.focus();
+  }
   close.onclick=hide;
   overlay.onclick=event=>{if(event.target===overlay)hide();};
   panel.addEventListener("keydown",event=>{
@@ -193,6 +200,7 @@
   trigger.onclick=async()=>{
     opener=document.activeElement;
     overlay.hidden=false;
+    trigger.setAttribute("aria-expanded","true");
     close.focus();
     if(permission||busy)return;
     const run=epoch;
@@ -202,12 +210,12 @@
     try{
       const catalog=await request();
       if(run!==epoch)return;
-      permission=catalog;
-      const available=[...new Set([...catalog.cities,...FZ.commercialQueries.catalog(FZ.conditionsQueries.entries(FZ.state)).cities])]
+      const available=[...new Set([...(catalog.cities||[]),...FZ.commercialQueries.catalog(FZ.conditionsQueries.entries(FZ.state)).cities])]
         .filter(name=>FZ.u.fold(name)!=="nacional").sort((a,b)=>a.localeCompare(b,"es"));
       city.replaceChildren(new Option("Indica una ciudad en tu pregunta",""),...available.map(name=>new Option(name,name)));
       const selected=FZ.filters.selectedSingleCity();
       if(available.includes(selected))city.value=selected;
+      permission=catalog;
       status.textContent="Puedes comparar hasta tres ciudades. Si no indicas un corte, se usa el último disponible de cada ciudad.";
     }catch(error){if(run===epoch)status.textContent=error.message;}
     finally{if(run===epoch){busy=false;send.disabled=false;}}
@@ -226,6 +234,7 @@
     status.textContent="";
     send.disabled=false;
     trigger.hidden=!current;
+    trigger.setAttribute("aria-expanded","false");
     overlay.hidden=true;
   });
 })();

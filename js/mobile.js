@@ -98,7 +98,7 @@
     const body=visible.map(row=>{
       const m=metrics(row,compare);
       const cells=[esc(row.Operador),features(row)+notes(row),esc(dataLabel(row,m.gb))];
-      if(isPre)cells.push(m.days?formatNum(m.days)+" días":"—",formatCOP(m.price),m.reloads??"—",
+      if(isPre)cells.push(m.days?formatNum(m.days)+(m.days===1?" día":" días"):"—",formatCOP(m.price),m.reloads??"—",
         m.reloads?esc(dataLabel(row,m.totalGB)):"—",formatCOP(m.monthly));
       else {
         const number=(sequence.get(row.Operador)||0)+1;
@@ -108,13 +108,22 @@
       }
       if(compare)cells.push(formatCOP(reference),m.delta==null?"—":
         '<span class="mobile-price-delta '+(m.delta<0?"is-lower":m.delta>0?"is-higher":"")+'">'+esc(formatPct(m.delta))+'</span>');
-      return "<tr>"+cells.map((value,j)=>'<td'+((isPre?j>=2:j===0||j>=3)?' class="mobile-number"':'')+'>'+value+'</td>').join("")+"</tr>";
+      return '<tr role="row">'+cells.map((value,j)=>{
+        const benefit=isPre?j===1:j===2;
+        const number=isPre?j>=2:j===0||j>=3;
+        return '<td role="cell"'+(benefit?' class="mobile-benefits"':number?' class="mobile-number"':'')+'>'+
+          '<span class="mobile-cell-label" aria-hidden="true">'+esc(columns[j])+'</span><div>'+value+'</div></td>';
+      }).join("")+"</tr>";
     }).join("");
     const toggle=ordered.length>previewLimit?'<button type="button" data-mobile-expand="'+esc(name)+'" aria-expanded="'+expanded+'">'+(expanded?"Ver menos":"Ver más")+'</button>':"";
-    return '<article class="panel mobile-table-panel"><div class="panel-head mobile-table-head"><h3>'+esc(title)+'</h3>'+
-      '<div class="mobile-table-head-actions"><span>'+visible.length+' de '+ordered.length+'</span>'+toggle+'</div></div>'+
-      '<div class="mobile-table-wrap" role="region" aria-label="'+esc(title)+'" tabindex="0"><table class="mobile-table"><thead><tr>'+
-      columns.map(label=>'<th scope="col">'+esc(label)+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></div></article>';
+    return '<article class="panel mobile-table-panel"><div class="panel-head mobile-table-head"><h3>'+esc(title)+'</h3></div>'+
+      '<div class="mobile-table-wrap"><table class="mobile-table" role="table" aria-label="'+esc(title)+'"><thead role="rowgroup"><tr role="row">'+
+      columns.map((label,j)=>{
+        const benefit=isPre?j===1:j===2;
+        const number=isPre?j>=2:j===0||j>=3;
+        return '<th role="columnheader" scope="col"'+(benefit?' class="mobile-benefits"':number?' class="mobile-number"':'')+'>'+esc(label)+'</th>';
+      }).join("")+'</tr></thead><tbody role="rowgroup">'+body+'</tbody></table></div>'+
+      '<div class="mobile-table-pagination"><span>'+visible.length+' de '+ordered.length+'</span>'+toggle+'</div></article>';
   }
 
   function renderResults(){
@@ -131,8 +140,8 @@
     root.innerHTML=order.map(name=>section(name,groups.get(name)||[],compare)).join("")||
       '<p class="detail-empty">Sin ofertas compatibles con los filtros actuales.</p>';
     const count=$("mobile-result-count");
-    if(count)count.textContent=formatNum(rows.length)+" registros";
-    $("mobile-method")?.classList.toggle("hidden",!compare);
+    if(count)count.textContent=formatNum(rows.length)+(rows.length===1?" registro":" registros");
+    $("mobile-method-benchmark")?.classList.toggle("hidden",!compare);
     root.querySelectorAll("[data-mobile-expand]").forEach(button=>{
       button.onclick=()=>{
         const name=button.dataset.mobileExpand;

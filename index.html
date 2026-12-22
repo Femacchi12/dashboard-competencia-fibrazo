@@ -36,7 +36,7 @@
   </style>
   <link rel="stylesheet" href="visual-neutral-final.css?v=20261205-vis021">
   <link rel="stylesheet" href="general-executive-20261214.css?v=1">
-  <link rel="stylesheet" href="competencia-layout.css?v=20261222-marca">
+  <link rel="stylesheet" href="competencia-layout.css?v=20261222-movil">
 </head>
 <body class="executive-shell competencia-dashboard">
   <div id="auth-gate" class="auth-gate">
@@ -165,15 +165,25 @@
           <label>Operador <select id="mobile-operator-filter"></select></label>
           <label>Modalidad <select id="mobile-modality-filter"></select></label>
         </div>
-        <div class="mobile-table-head-actions">
+        <div class="mobile-search-row">
           <input aria-label="Buscar oferta móvil" id="mobile-search" class="search-input" type="search" placeholder="Buscar oferta" autocomplete="off" />
           <span id="mobile-result-count" aria-live="polite"></span>
         </div>
       </article>
       <details id="mobile-method" class="mobile-method">
         <summary>Cómo se comparan los precios</summary>
-        <p>En pospago usamos el precio mensual. En prepago calculamos cuántas recargas completas cubren 30 días, cuánto cuestan y cuántos datos suman.</p>
-        <p>Comparamos ambos precios con FIBRAZO Hogar de 400 Mbps a $59.000 por 30 días. La diferencia se calcula sobre el precio del operador.</p>
+        <div class="mobile-method-grid">
+          <section>
+            <h3>Pospago (mensual)</h3>
+            <p>Consultamos los planes disponibles en los sitios oficiales de los operadores y usamos el precio mensual publicado.</p>
+          </section>
+          <section>
+            <h3>Prepago (recargas) · Paquetes de datos</h3>
+            <p>Paquetes disponibles en billeteras virtuales como Nequi y Daviplata.</p>
+            <p>Calculamos cuántas recargas completas cubren 30 días, cuánto cuestan y cuántos datos suman.</p>
+          </section>
+        </div>
+        <p id="mobile-method-benchmark">El costo de 30 días se compara con FIBRAZO Hogar de 400 Mbps ($59.000). El precio del operador es la base de la diferencia porcentual.</p>
       </details>
       <div id="mobile-results"></div>
     </section>
@@ -341,7 +351,7 @@
   <script src="js/territory.js?v=20260921-01"></script>
   <script src="js/report-comparison.js?v=20261221-contraste"></script>
   <script src="js/comparison.js?v=20261222-marca"></script>
-  <script src="js/mobile.js?v=20261221"></script>
+  <script src="js/mobile.js?v=20261222-movil"></script>
   <script src="js/table.js?v=20261222-marca"></script>
   <script src="js/operator-details.js?v=20261222-condiciones"></script>
   <script src="js/important-pendings.js?v=20260920-01"></script>
@@ -352,6 +362,6 @@
   <script src="auth.js?v=20261221-manual"></script>
   <script src="js/competition-queries.js?v=20261222-condiciones"></script>
   <script src="js/competition-conditions.js?v=20261222-condiciones"></script>
-  <script src="js/competition-chat.js?v=20261222-marca"></script>
+  <script src="js/competition-chat.js?v=20261222-cabecera"></script>
 </body>
 </html>
