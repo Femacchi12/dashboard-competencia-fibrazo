@@ -256,10 +256,10 @@
     if(view==="mobile") FZ.mobile?.render?.();
   }
 
-  async function load({silent=false}={}){
+  async function load(){
     if(state.loading) return;
     state.loading=true;
-    if(!silent&&$("refresh-btn")){
+    if($("refresh-btn")){
       $("refresh-btn").disabled=true;
       $("refresh-btn").textContent="Actualizando…";
     }
@@ -368,10 +368,6 @@
       $("columns-menu")?.classList.add("hidden");
     });
 
-    document.addEventListener("visibilitychange",()=>{
-      if(!document.hidden&&Date.now()-state.lastLoadAt>FZ.AUTO_REFRESH_MS) load({silent:true});
-    });
-    window.setInterval(()=>{if(!document.hidden)load({silent:true});},FZ.AUTO_REFRESH_MS);
   }
 
   function init(){

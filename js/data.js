@@ -407,6 +407,7 @@
       const seenIds=new Set(merged.map(r=>clean(r.ID_Plan_Registro)));
       for(const plan of staged.plans)if(!seenIds.has(clean(plan.ID_Plan_Registro)))merged.push(plan);
       state.plans=buildPlans(merged,completeOperators);
+      state.plansLoadedAt=Date.now();
     }
     if(resultByKey.coverage.status==="fulfilled") state.coverage=buildCoverage(resultByKey.coverage.value,operators);
     if(resultByKey.markets.status==="fulfilled") state.markets=buildMarkets(resultByKey.markets.value);

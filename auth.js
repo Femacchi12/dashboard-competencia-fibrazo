@@ -26,7 +26,7 @@
     return normalized.endsWith(allowedDomain) || (!standalone && normalized === allowedException);
   };
 
-  const dashboardAppVersion = "20261221-visual";
+  const dashboardAppVersion = "20261221-manual";
   const executiveSummaryVersion = "20261221-visual";
   const executiveSummaryObserverVersion = "20261221-contraste";
 

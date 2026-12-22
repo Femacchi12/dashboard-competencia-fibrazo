@@ -4,7 +4,6 @@
   const FZ = window.FZ = window.FZ || {};
 
   FZ.BASE_SHEET_ID = "1v2sBVe_w-bTl438b8qWFmvw0gT66bj8TskcXbnY-gbU";
-  FZ.AUTO_REFRESH_MS = 120000;
 
   FZ.SOURCES = {
     plans: { gid:"1372196091", label:"02_PLANES_HISTORICO", range:"A1:AJ1600" },
@@ -38,6 +37,7 @@
     charts:{},
     loading:false,
     lastLoadAt:0,
+    plansLoadedAt:0,
     openTrunkKey:"",
     networkSearch:"",
     networkSort:{key:"Troncal_FIBRAZO",dir:1},

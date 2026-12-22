@@ -16,7 +16,8 @@ La aplicación está separada por responsabilidad:
 - `js/territory.js`: métricas y detalle operativo FIBRAZO por troncal.
 - `js/comparison.js`: Vs. FIBRAZO y Comparador.
 - `js/mobile.js`: competencia móvil y filtros propios.
-- `js/app.js`: orquestación, navegación, actualización automática y estado de fuentes.
+- `js/app.js`: orquestación, navegación, actualización manual y estado de fuentes.
+- `js/competition-chat.js` y `js/competition-queries.js`: consultas comerciales sobre los planes cargados y consultas complementarias al servicio de relevamiento.
 
 La vista antigua **Territorio** y la comparación histórica duplicada de la vista general fueron retiradas. La comparación entre cortes se concentra en **Comparador**.
 
@@ -69,7 +70,11 @@ Las hojas de investigación web de hogar y móvil funcionan como staging; la inf
 
 ## Actualización
 
-La aplicación reconsulta las siete fuentes activas cada 120 segundos mientras la pestaña está visible. La cabecera muestra la salud de carga como `Fuentes X/7`.
+El Dash carga las fuentes al abrir o recargar la página y cuando se pulsa **Actualizar**. Cambiar de pestaña o volver al Dash no reconsulta las fuentes. La cabecera muestra el estado de la última lectura.
+
+### Consultar datos
+
+El botón usa la autorización del asistente de Exploración Territorial. Precios, velocidades y rankings se calculan sobre la última carga de planes del Dash. Las respuestas indican ciudad, corte, modalidad, precio mensual, Mbps y fuente. Las consultas comerciales admiten hasta tres ciudades, operador, Internet o Internet + TV, promociones y seguimientos como «¿Y con televisión?». Si la pregunta no indica un corte, se usa el más reciente con planes de cada ciudad. Las consultas de presencia y estratos conservan la ruta del asistente de relevamiento.
 
 ## Publicación
 
