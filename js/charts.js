@@ -40,7 +40,7 @@
   }
 
   function chartDefaults(){
-    Chart.defaults.color="#d0dce1";
+    Chart.defaults.color="#D4D8D5";
     Chart.defaults.font.family="Montserrat, system-ui, sans-serif";
     Chart.defaults.font.size=11;
     return {
@@ -48,11 +48,11 @@
       maintainAspectRatio:false,
       plugins:{
         legend:{labels:{boxWidth:10,boxHeight:10,usePointStyle:true}},
-        tooltip:{backgroundColor:"#07100c",borderColor:"#1B3028",borderWidth:1,titleColor:"#F4FFF9",bodyColor:"#dce9e4"}
+        tooltip:{backgroundColor:"#141414",borderColor:"#454545",borderWidth:1,titleColor:"#F7F8F7",bodyColor:"#D4D8D5"}
       },
       scales:{
-        x:{grid:{color:"#2b3d45"},border:{color:"#40535d"}},
-        y:{grid:{color:"#2b3d45"},border:{color:"#40535d"}}
+        x:{grid:{color:"#2D2D2D"},border:{color:"#454545"}},
+        y:{grid:{color:"#2D2D2D"},border:{color:"#454545"}}
       }
     };
   }
@@ -247,7 +247,7 @@
       let opt=chartDefaults();
       state.charts.scatter=new Chart($("scatter-chart"),{
         type:"scatter",
-        data:{datasets:[{label:"Planes",data:points,pointRadius:4,pointHoverRadius:6,backgroundColor:"rgba(0,242,154,.72)"}]},
+        data:{datasets:[{label:"Planes",data:points,pointRadius:4,pointHoverRadius:6,backgroundColor:"rgba(67,255,165,.72)"}]},
         options:{
           ...opt,
           interaction:{mode:"nearest",intersect:true},
@@ -287,8 +287,8 @@
       state.charts.operators=new Chart($("operators-chart"),{
         type:"bar",
         data:{labels:operatorOrder,datasets:[
-          {label:"Mínimo",data:priceRanges.map(x=>x[1].min),backgroundColor:"#447f7a",borderRadius:4},
-          {label:"Máximo",data:priceRanges.map(x=>x[1].max),backgroundColor:"#82d3c6",borderRadius:4}
+          {label:"Mínimo",data:priceRanges.map(x=>x[1].min),backgroundColor:"#727977",borderRadius:4},
+          {label:"Máximo",data:priceRanges.map(x=>x[1].max),backgroundColor:"#B6BFBC",borderRadius:4}
         ]},
         options:{
           ...opt,indexAxis:"y",layout:{padding:{left:8,right:10}},
@@ -309,8 +309,8 @@
       state.charts.speeds=new Chart($("speeds-chart"),{
         type:"bar",
         data:{labels:operatorOrder,datasets:[
-          {label:"Mínimo",data:speedRanges.map(x=>x[1].min),backgroundColor:"#4f6f96",borderRadius:4},
-          {label:"Máximo",data:speedRanges.map(x=>x[1].max),backgroundColor:"#9abcef",borderRadius:4}
+          {label:"Mínimo",data:speedRanges.map(x=>x[1].min),backgroundColor:"#727977",borderRadius:4},
+          {label:"Máximo",data:speedRanges.map(x=>x[1].max),backgroundColor:"#B6BFBC",borderRadius:4}
         ]},
         options:{
           ...opt,indexAxis:"y",layout:{padding:{left:8,right:10}},

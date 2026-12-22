@@ -55,7 +55,8 @@
   form.append(input,send);
   panel.append(header,intro,controls,shortcuts,log,form,status);
   overlay.append(panel);
-  document.body.append(trigger,overlay);
+  (document.querySelector('#app .hero-header') || document.body).append(trigger);
+  document.body.append(overlay);
 
   let sessionUid="",permission=null,busy=false,epoch=0,controller,lastQuery=null,opener=null;
   function user(){return window.firebase.auth().currentUser;}

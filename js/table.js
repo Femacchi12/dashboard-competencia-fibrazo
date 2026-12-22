@@ -191,7 +191,7 @@
   function formatCell(key,value,row){
     if(key==="Grupo_Operador"){
       const op=clean(row.Grupo_Operador)||"—";
-      return '<button type="button" class="operator-detail-trigger" data-operator="'+escapeHtml(op)+'" data-city="'+escapeHtml(clean(row._detailCity)||clean(row.Ciudad))+'" data-plan-id="'+escapeHtml(clean(row.ID_Plan_Registro))+'" aria-expanded="false"><span class="operator-toggle-arrow" aria-hidden="true">▸</span><span>'+escapeHtml(op)+'</span></button>';
+      return '<button type="button" class="operator-detail-trigger" data-operator="'+escapeHtml(op)+'" data-city="'+escapeHtml(clean(row._detailCity)||clean(row.Ciudad))+'" data-plan-id="'+escapeHtml(clean(row.ID_Plan_Registro))+'" aria-expanded="false"><span class="operator-toggle-arrow" aria-hidden="true">›</span><span>'+escapeHtml(op)+'</span></button>';
     }
     if(FZ.phoneFields.has(key)) return phoneCell(value);
     if(FZ.linkFields.has(key)) return linkCell(value,key);
@@ -244,7 +244,9 @@
     FZ.details?.pruneTableEntries?.();
     const rows=tableRows(),cols=currentColumns().filter(([k])=>!state.hiddenColumns.has(k));
 
-    head.innerHTML="<tr>"+cols.map(([k,l])=>'<th data-key="'+escapeHtml(k)+'">'+escapeHtml(l)+(state.sort.key===k?'<span class="sort-mark">'+(state.sort.dir===1?"▲":"▼")+"</span>":"")+"</th>").join("")+"</tr>";
+    const numericColumns=new Set(["Precio_Min_COP","Precio_Max_COP","Velocidad_Min_Mbps","Velocidad_Max_Mbps"]);
+    const cellClass=key=>numericColumns.has(key)?' class="competition-number"':"";
+    head.innerHTML="<tr>"+cols.map(([k,l])=>'<th'+cellClass(k)+' data-key="'+escapeHtml(k)+'">'+escapeHtml(l)+(state.sort.key===k?'<span class="sort-mark">'+(state.sort.dir===1?"▲":"▼")+"</span>":"")+"</th>").join("")+"</tr>";
     head.querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{
       const k=th.dataset.key;
       if(state.sort.key===k) state.sort.dir*=-1; else state.sort={key:k,dir:1};
@@ -252,7 +254,7 @@
     }));
 
     const shown=state.expanded?rows:diverseInitialRows(rows,10);
-    body.innerHTML=shown.map(r=>'<tr data-summary-key="'+escapeHtml(r._groupKey)+'">'+cols.map(([k])=>"<td>"+formatCell(k,r[k],r)+"</td>").join("")+"</tr>").join("");
+    body.innerHTML=shown.map(r=>'<tr data-summary-key="'+escapeHtml(r._groupKey)+'">'+cols.map(([k])=>"<td"+cellClass(k)+">"+formatCell(k,r[k],r)+"</td>").join("")+"</tr>").join("");
 
     if($("more-btn")){
       const visibleCount=shown.length;

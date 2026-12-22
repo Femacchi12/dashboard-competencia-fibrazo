@@ -1,19 +1,19 @@
 /* Competition surfaces and layout. Overrides older shared dashboard rules on this page only. */
-html:has(> body.competencia-dashboard) { background: #10191f !important; }
+html:has(> body.competencia-dashboard) { background: #080808 !important; }
 
 html body.competencia-dashboard:has(> #app) {
-  --comp-canvas: #10191f;
-  --comp-panel: #19262e;
-  --comp-inset: #142028;
-  --comp-raised: #23343e;
-  --comp-border: #3a505b;
-  --comp-text: #eff6f7;
-  --comp-muted: #bbccd2;
-  --comp-detail: #132923;
-  --comp-detail-border: #386357;
-  --comp-green: #77edb7;
-  --comp-action: #e5d2fc;
-  --comp-action-bg: #332746;
+  --comp-canvas: #080808;
+  --comp-panel: #141414;
+  --comp-inset: #101110;
+  --comp-raised: #292B2A;
+  --comp-border: #333634;
+  --comp-text: #F7F8F7;
+  --comp-muted: #B9C0BC;
+  --comp-detail: #141514;
+  --comp-detail-border: #3A3E3B;
+  --comp-green: #43FFA5;
+  --comp-action: #F7F8F7;
+  --comp-action-bg: #181A19;
   background: var(--comp-canvas) !important;
   color: var(--comp-text);
 }
@@ -106,7 +106,7 @@ html body.competencia-dashboard #app .chart-frame canvas {
 html body.competencia-dashboard #app #incumbent-reference,
 html body.competencia-dashboard #app #report-fibrazo-comparison {
   padding: clamp(14px, 2vw, 24px);
-  border-top: 2px solid #6b92a5 !important;
+  border-top: 2px solid var(--comp-border) !important;
 }
 
 html body.competencia-dashboard #app #report-fibrazo-comparison {
@@ -161,11 +161,11 @@ html body.competencia-dashboard #app #report-fibrazo-comparison {
 
 html body.competencia-dashboard #app :is(.executive-summary-toggle, .operator-detail-close, .benchmark-more, .show-more-rows) {
   background: var(--comp-action-bg) !important;
-  border: 1px solid #7d629a !important;
+  border: 1px solid var(--comp-border) !important;
   color: var(--comp-action) !important;
 }
 html body.competencia-dashboard #app :is(.executive-summary-toggle, .operator-detail-close, .benchmark-more, .show-more-rows):hover {
-  background: #49365e !important;
+  background: var(--comp-raised) !important;
 }
 html body.competencia-dashboard #app :is(.analysis-tab:not(.active), .records-subtab:not(.active), .search-input, select) {
   background: var(--comp-inset) !important;
@@ -225,7 +225,7 @@ html body.competencia-dashboard #app .operator-detail-kpis {
   grid-template-columns: repeat(auto-fit,minmax(min(100%, 150px),1fr)) !important;
 }
 html body.competencia-dashboard #app .operator-detail-kpis > div {
-  background: #203b34 !important;
+  background: var(--comp-raised) !important;
   border-color: var(--comp-detail-border) !important;
   padding: 10px 12px !important;
 }
@@ -245,7 +245,7 @@ html body.competencia-dashboard #app .operator-commercial-summary > div {
   padding: 10px 12px;
   border: 0;
   border-radius: 0;
-  background: #203b34;
+  background: var(--comp-raised);
 }
 html body.competencia-dashboard #app .operator-commercial-summary dt { font-size: 12px; color: var(--comp-muted); }
 html body.competencia-dashboard #app .operator-commercial-summary dd { font-size: 13px; color: var(--comp-text); }
@@ -321,4 +321,225 @@ html body.competencia-dashboard #app :is(.mobile-table, .operator-detail-table) 
 @media (max-width: 560px) {
   .benchmark-table :is(th, td) { padding: 8px; }
   .benchmark-table { min-width: 470px; }
+}
+
+
+/* Approved Competencia presentation: identification, controls and tables. */
+html body.competencia-dashboard {
+  --bg: #080808;
+  --text: #F7F8F7;
+  --muted: #B9C0BC;
+  --border: #333634;
+  --green: #43FFA5;
+  font-family: Montserrat, system-ui, sans-serif;
+}
+
+html body.competencia-dashboard #app {
+  width: min(94%, 1480px);
+}
+
+html body.competencia-dashboard :is(.competition-wordmark, .competition-dots) {
+  display: inline-flex;
+  align-items: center;
+}
+
+html body.competencia-dashboard .competition-wordmark {
+  gap: 10px;
+  color: var(--comp-green);
+  font: 800 26px/1 Montserrat, system-ui, sans-serif;
+  letter-spacing: -.065em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.competition-dots { gap: 5px; }
+.competition-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--comp-green); }
+.competition-dots i:nth-child(2) { background: #2AAE79; }
+.competition-dots i:nth-child(3) { background: #1B654D; }
+
+html body.competencia-dashboard #app .hero-header {
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+  min-height: 64px !important;
+  gap: 12px !important;
+  border-bottom: 1px solid var(--comp-border) !important;
+}
+
+html body.competencia-dashboard #app .hero-copy {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-inline-end: auto;
+}
+
+html body.competencia-dashboard #app .hero-copy h1 {
+  margin: 0 !important;
+  padding-inline-start: 15px !important;
+  border-inline-start: 1px solid var(--comp-border);
+  font-size: clamp(16px, 2vw, 21px) !important;
+  font-weight: 750;
+}
+
+html body.competencia-dashboard #app .hero-header > .user-menu { order: 1; }
+html body.competencia-dashboard .hero-header .fbz-chat-launch {
+  position: static;
+  min-height: 38px;
+  padding: 8px 14px;
+  box-shadow: none;
+  font: 750 12px/1.3 Montserrat, system-ui, sans-serif;
+}
+
+html body.competencia-dashboard #app :is(.product-nav, .analysis-tabs) {
+  gap: 6px;
+  padding-block: 5px !important;
+  border-bottom: 1px solid var(--comp-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+html body.competencia-dashboard #app .analysis-tabs { margin-block-start: 12px; }
+
+html body.competencia-dashboard #app :is(.analysis-tab, .product-nav button, .records-subtab, .compare-level-tab, .city-chip, .reports-categories button) {
+  min-height: 38px;
+  border-radius: 8px !important;
+  border: 1px solid var(--comp-border) !important;
+  color: var(--comp-text) !important;
+  background: var(--comp-inset) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html body.competencia-dashboard #app :is(.analysis-tab, .product-nav button, .records-subtab, .compare-level-tab, .city-chip, .reports-categories button):hover {
+  background: var(--comp-raised) !important;
+}
+
+html body.competencia-dashboard #app :is(
+  button[aria-pressed="true"], .city-chip.active, .analysis-tab.active, .records-subtab.active,
+  .compare-level-tab.active, .product-nav button[aria-current="page"], .reports-categories button.active,
+  .reports-catalog button.report-active, .compare-period-option:has(input:checked),
+  .compare-scope-option:has(input:checked), .operator-detail-trigger[aria-expanded="true"],
+  .executive-summary-toggle[aria-expanded="true"], button.primary, .fbz-chat-launch
+),
+html body.competencia-dashboard #app #table-scroll .operator-detail-trigger[aria-expanded="true"],
+html body.competencia-dashboard :is(#login-btn, .fbz-chat-form button[type="submit"]) {
+  background: var(--comp-green) !important;
+  background-image: none !important;
+  color: #000 !important;
+  border-color: var(--comp-green) !important;
+  box-shadow: none !important;
+}
+
+html body.competencia-dashboard #app :is(
+  button[aria-pressed="true"], .city-chip.active, .analysis-tab.active, .records-subtab.active,
+  .compare-level-tab.active, .reports-catalog button.report-active, .compare-period-option:has(input:checked),
+  .compare-scope-option:has(input:checked), .operator-detail-trigger[aria-expanded="true"]
+) :is(span, b, strong, small, em) {
+  color: inherit !important;
+}
+
+html body.competencia-dashboard #app .city-selection-hint { color: var(--comp-muted); }
+html body.competencia-dashboard #app :is(.city-scope-label span, .exploration-city-row > strong) {
+  color: var(--comp-muted) !important;
+  font: 700 11px/1.3 Montserrat, system-ui, sans-serif;
+  letter-spacing: .075em;
+}
+html body.competencia-dashboard #app .filters-heading h2 { font-size: clamp(22px, 2.4vw, 30px) !important; }
+
+html body.competencia-dashboard #app :is(
+  .user-menu-card, .filter-menu, .city-more-menu, .columns-menu, .compare-card,
+  .compare-operational-grid > div, .compare-market-grid > div, .compare-signal-grid > div,
+  .network-kpi, .network-city-group, .network-trunk-row, .network-trunk-header, .trunk-detail-card, .trunk-strata-card,
+  .comparison-toolbar, .mobile-method, .reports-catalog, .reports-top, .operator-chooser,
+  .important-pendings-panel, .important-pending-item, .scatter-interactive-tooltip
+) {
+  background: var(--comp-panel) !important;
+  border-color: var(--comp-border) !important;
+  box-shadow: none !important;
+}
+
+html body.competencia-dashboard #app :is(
+  .filter-btn, #columns-btn, .operator-choice-list button, .compare-operator-btn,
+  .compare-scope-option, .compare-period-option, .records-more, .user-avatar
+) {
+  color: var(--comp-text);
+  border-color: var(--comp-border);
+  background-color: var(--comp-inset);
+}
+
+html body.competencia-dashboard #app :is(.compare-table-wrap, .mobile-table-wrap, .operator-detail-table-wrap, .benchmark-table-wrap, .table-scroll) {
+  scrollbar-color: #555B57 var(--comp-inset);
+}
+
+html body.competencia-dashboard #app :is(.compare-table, .mobile-table, .operator-detail-table, .benchmark-table, .trunk-competitors-table, #table-scroll table) {
+  font-family: Poppins, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+html body.competencia-dashboard #app :is(.compare-table, .mobile-table, .operator-detail-table, .benchmark-table, .trunk-competitors-table, #table-scroll table) thead th {
+  background: var(--comp-raised) !important;
+  color: var(--comp-text) !important;
+  border-color: var(--comp-border) !important;
+  font-weight: 650;
+}
+
+html body.competencia-dashboard #app :is(.compare-table, .mobile-table, .operator-detail-table, .benchmark-table, .trunk-competitors-table, #table-scroll table) tbody td {
+  border-inline-width: 0 !important;
+  border-bottom-color: var(--comp-border) !important;
+  background: var(--comp-inset) !important;
+}
+
+html body.competencia-dashboard #app #table-scroll :is(th, td).competition-number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+html body.competencia-dashboard #app #table-scroll tbody tr:not(.operator-detail-row):hover > td {
+  background: var(--comp-panel) !important;
+}
+
+html body.competencia-dashboard #app :is(#table-scroll, .compare-table) .operator-detail-trigger[aria-expanded="false"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--comp-text) !important;
+  text-decoration: none;
+  box-shadow: none !important;
+}
+
+html body.competencia-dashboard #app :is(#table-scroll, .compare-table) .operator-detail-trigger .operator-toggle-arrow {
+  color: var(--comp-muted) !important;
+  background: transparent !important;
+  font-size: 18px !important;
+  line-height: 1;
+}
+
+html body.competencia-dashboard #app :is(#table-scroll, .compare-table) .operator-detail-trigger[aria-expanded="true"] .operator-toggle-arrow {
+  color: #000 !important;
+}
+
+html body.competencia-dashboard #app .operator-commercial-summary > div { background: var(--comp-inset); }
+html body.competencia-dashboard #app .operator-commercial-summary dt { font-weight: 650; }
+
+html body.competencia-dashboard .fbz-chat-panel {
+  background: var(--comp-panel);
+  border-color: var(--comp-border);
+  color: var(--comp-text);
+  font-family: Montserrat, system-ui, sans-serif;
+}
+html body.competencia-dashboard .fbz-chat-panel :is(.fbz-chat-answer, .fbz-chat-question, button, select, textarea, th) {
+  background: var(--comp-inset);
+  border-color: var(--comp-border);
+  color: var(--comp-text);
+}
+html body.competencia-dashboard .fbz-chat-panel th { background: var(--comp-raised); }
+html body.competencia-dashboard .fbz-chat-panel td { border-color: var(--comp-border); }
+html body.competencia-dashboard .fbz-chat-panel :is(.fbz-chat-intro, .fbz-chat-meta, .fbz-chat-notes, .fbz-chat-status) { color: var(--comp-muted); }
+html body.competencia-dashboard .fbz-chat-panel button:not(:disabled):hover { background: var(--comp-raised); }
+
+@media (max-width: 560px) {
+  html body.competencia-dashboard #app .hero-header { gap: 8px !important; }
+  html body.competencia-dashboard #app .hero-copy { gap: 8px; }
+  html body.competencia-dashboard #app .hero-copy h1 { padding-inline-start: 8px !important; }
+  html body.competencia-dashboard #app .competition-wordmark { font-size: 21px; gap: 7px; }
+  .competition-dots { gap: 3px; }
+  .competition-dots i { width: 7px; height: 7px; }
 }

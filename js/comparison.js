@@ -247,7 +247,7 @@
         const isThreat=p>0&&s!=null&&benchmarkPrice>0&&benchmarkSpeed>0&&p<benchmarkPrice&&s>=benchmarkSpeed;
         return '<tr class="fz-compare-data-row '+(isThreat?"direct-threat":"")+'">'+
           '<td>'+escapeHtml(city)+'</td>'+
-          '<td><button type="button" class="operator-detail-trigger fz-operator-detail-trigger" data-operator="'+escapeHtml(op)+'" data-city="'+escapeHtml(city)+'" data-plan-id="'+escapeHtml(clean(r.ID_Plan_Registro))+'" data-period="'+escapeHtml(period)+'" aria-expanded="false"><span class="operator-toggle-arrow" aria-hidden="true">▸</span><span>'+escapeHtml(op)+'</span></button>'+(isThreat?'<small class="fz-threat-badge">Amenaza directa</small>':"")+'</td>'+
+          '<td><button type="button" class="operator-detail-trigger fz-operator-detail-trigger" data-operator="'+escapeHtml(op)+'" data-city="'+escapeHtml(city)+'" data-plan-id="'+escapeHtml(clean(r.ID_Plan_Registro))+'" data-period="'+escapeHtml(period)+'" aria-expanded="false"><span class="operator-toggle-arrow" aria-hidden="true">›</span><span>'+escapeHtml(op)+'</span></button>'+(isThreat?'<small class="fz-threat-badge">Amenaza directa</small>':"")+'</td>'+
           '<td>'+formatCOP(p)+'</td>'+
           '<td>'+(s==null?"—":formatNum(s)+" Mbps")+'</td>'+
           '<td class="'+(dp==null?"":dp<=0?"negative":"positive")+'">'+dpLabel+(pricePct==null?"":' <small>'+formatPct(pricePct)+'</small>')+'</td>'+

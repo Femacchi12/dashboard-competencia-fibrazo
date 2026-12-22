@@ -216,3 +216,10 @@ Si la respuesta a cualquiera es “no”, el componente debe ajustarse antes de 
 ## Actualización aprobada 31/10/2026 — VIS-115
 
 La solicitud más reciente de Edu sustituye los fondos verde-carbón por grises neutros, tanto en superficies cerradas como abiertas. Tokens efectivos: superficie #181818, elevada/expandida #242424, cabecera expandida #2b2b2b, control #282828, borde #58595B. El acento de selección es #43FFA5. Se mantienen los colores funcionales y las reglas de criticidad. La capa executive-shell.css tiene scope body.executive-shell para prevalecer sobre hojas cargadas dinámicamente. Cabecera, cuenta y navegación siguen el diseño de Forms. Ver shared-visual-system-115.md.
+
+
+## Actualización aprobada 22/12/2026
+
+`competencia-layout.css` es la capa final de Competencia. Usa fondo #080808, superficies de carbón, bordes neutros y #43FFA5 con texto negro para la acción principal y los controles seleccionados. Se preservan los colores semánticos para ventajas, desventajas e incidencias.
+
+El encabezado usa el logotipo horizontal de tres puntos y sitúa «Consultar datos» junto al menú de cuenta. Las tablas usan encabezados carbón y separadores horizontales. Los operadores conservan su estado cerrado inicial y muestran el detalle al pulsar el nombre. Los selectores Mercado FIBRAZO y Exploración comparten la indicación de seleccionar una ciudad. Estos criterios se aplican a Vista general, Vs. FIBRAZO, Comparador, Competencia móvil, FIBRAZO e Informes, incluida la consulta de datos.
