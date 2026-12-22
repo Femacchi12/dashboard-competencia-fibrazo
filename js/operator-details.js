@@ -390,5 +390,5 @@
     });
   }
 
-  FZ.details={init,open,clear,clearSlot,chooser,isOpen,pruneTableEntries};
+  FZ.details={init,open,clear,clearSlot,chooser,isOpen,pruneTableEntries,commercialValue};
 })();

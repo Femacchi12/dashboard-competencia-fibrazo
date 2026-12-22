@@ -175,5 +175,5 @@
     return result;
   }
 
-  FZ.commercialQueries={catalog,parse,analyze};
+  FZ.commercialQueries={catalog,parse,analyze,usable,planType};
 })();

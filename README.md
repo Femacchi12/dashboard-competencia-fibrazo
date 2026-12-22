@@ -76,6 +76,8 @@ El Dash carga las fuentes al abrir o recargar la página y cuando se pulsa **Act
 
 El botón usa la autorización del asistente de Exploración Territorial. Precios, velocidades y rankings se calculan sobre la última carga de planes del Dash. Las respuestas indican ciudad, corte, modalidad, precio mensual, Mbps y fuente. Las consultas comerciales admiten hasta tres ciudades, operador, Internet o Internet + TV, promociones y seguimientos como «¿Y con televisión?». Si la pregunta no indica un corte, se usa el más reciente con planes de cada ciudad. Las consultas de presencia y estratos conservan la ruta del asistente de relevamiento.
 
+Para cláusula de permanencia, instalación, afiliación y reconexión, **Consultar datos** lee las fichas comerciales del corte y los campos documentados de los planes. Las consultas admiten ciudad, operador y condiciones con o sin cobro o cláusula. Los valores ausentes figuran como «Por confirmar» en una consulta puntual. Los importes condicionales y promocionales conservan su descripción original.
+
 ## Publicación
 
 GitHub Pages:

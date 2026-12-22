@@ -16,7 +16,7 @@
   const panel=make("section","fbz-chat-panel");
   const title=make("h2","","Asistente de competencia");
   const close=button("fbz-chat-close","Cerrar ×");
-  const intro=make("p","fbz-chat-intro","Consulta precios, velocidades y planes de los operadores por ciudad. Puedes seguir preguntando sobre el mismo corte o cambiar la ciudad.");
+  const intro=make("p","fbz-chat-intro","Consulta precios, velocidades y condiciones de los operadores por ciudad. Puedes seguir preguntando sobre el mismo corte o cambiar la ciudad.");
   const label=make("label","","Ciudad de contexto");
   const city=make("select");
   const shortcuts=make("div","fbz-chat-shortcuts");
@@ -145,8 +145,9 @@
     log.append(make("p","fbz-chat-question",question));
     try{
       const context=inheritedContext();
-      const query=FZ.commercialQueries.parse(question,context,FZ.state.plans);
-      const result=query?FZ.commercialQueries.analyze(query,FZ.state):
+      const conditions=FZ.conditionsQueries.parse(question,context,FZ.state);
+      const query=conditions||FZ.commercialQueries.parse(question,context,FZ.state.plans);
+      const result=conditions?FZ.conditionsQueries.analyze(conditions,FZ.state):query?FZ.commercialQueries.analyze(query,FZ.state):
         await request({question,context:{cities:context.cities,period:context.period}});
       if(run!==epoch)return;
       answer(result);
@@ -167,7 +168,8 @@
   for(const [labelText,question] of [
     ["Mayor velocidad","¿Cuál es el operador con más megas y cuánto cuesta su plan?"],
     ["Precios y velocidades","¿Cuál es el rango de precios y velocidades?"],
-    ["Internet + TV más económico","¿Cuál es el menor precio de Internet + TV?"]
+    ["Internet + TV más económico","¿Cuál es el menor precio de Internet + TV?"],
+    ["Condiciones comerciales","¿Qué condiciones comerciales tienen los operadores?"]
   ]){
     const chip=button("",labelText);
     chip.onclick=()=>ask(question);
@@ -200,7 +202,7 @@
       const catalog=await request();
       if(run!==epoch)return;
       permission=catalog;
-      const available=[...new Set([...catalog.cities,...FZ.commercialQueries.catalog(FZ.state.plans).cities])]
+      const available=[...new Set([...catalog.cities,...FZ.commercialQueries.catalog(FZ.conditionsQueries.entries(FZ.state)).cities])]
         .filter(name=>FZ.u.fold(name)!=="nacional").sort((a,b)=>a.localeCompare(b,"es"));
       city.replaceChildren(new Option("Indica una ciudad en tu pregunta",""),...available.map(name=>new Option(name,name)));
       const selected=FZ.filters.selectedSingleCity();
