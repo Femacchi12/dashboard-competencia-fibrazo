@@ -24,8 +24,8 @@
     }
     if($("kpi-min-price")) $("kpi-min-price").textContent=prices.length?formatCOP(Math.min(...prices)):"—";
     if($("kpi-max-price")) $("kpi-max-price").textContent=prices.length?formatCOP(Math.max(...prices)):"—";
-    if($("kpi-min-speed")) $("kpi-min-speed").textContent=speeds.length?formatNum(Math.min(...speeds)):"—";
-    if($("kpi-max-speed")) $("kpi-max-speed").textContent=speeds.length?formatNum(Math.max(...speeds)):"—";
+    if($("kpi-min-speed")) $("kpi-min-speed").textContent=speeds.length?formatNum(Math.min(...speeds))+"\u00a0Mbps":"—";
+    if($("kpi-max-speed")) $("kpi-max-speed").textContent=speeds.length?formatNum(Math.max(...speeds))+"\u00a0Mbps":"—";
   }
 
   function rangeByOperator(rows,key){
