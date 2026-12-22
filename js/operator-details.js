@@ -93,19 +93,45 @@
     return openEntries.some(entry=>entry.key===key);
   }
 
-  function tvTechnologyLabel(plan,research){
+  const tvMediaFields=[
+    ["Coaxial", /\b(?:coaxial|hfc)\b/],
+    ["WiFi", /\bwi[\s\p{Pd}]*fi\b/u],
+    ["App", /\b(?:apps?|aplicaciones|aplicacion)\b/],
+    ["IPTV", /\biptv\b/],
+    ["TDT", /\btdt\b/],
+    ["Fibra", /\b(?:fibra|ftth|gpon)\b/],
+    ["Satelital", /\bsatelit(?:al|e)\b/]
+  ];
+
+  function explicitTVMedia(...sources){
+    const clauses=sources.flatMap(source=>fold(source).split(/[.;·,]/))
+      .filter(clause=>!/\b(?:criterio|por confirmar|pendiente|no confirmad[oa]|no verificad[oa])\b/.test(clause));
+    const media=tvMediaFields.filter(([,pattern])=>clauses.some(clause=>{
+      const match=pattern.exec(clause);
+      return match&&!/\b(?:no|sin)(?:\s+(?:es|hay|tiene|usa|incluye|ofrece|por|via|tv))*\s*$/.test(clause.slice(0,match.index));
+    })).map(([name])=>name);
+    return media.includes("WiFi")||media.includes("App")?media.filter(name=>name!=="IPTV"):media;
+  }
+
+  function planHasTV(plan){
     const included=fold(normalizeTV(plan.TV_Incluida));
-    if(included!=="si"&&included!=="sí") return normalizeTV(plan.TV_Incluida);
-    const source=clean(plan.Tipo_TV)||clean(plan.Tecnologia_TV)||clean(research?.["Tipo de televisión y medio de transmisión"]);
-    const normalized=fold(source);
-    // A default classification is not proof of transmission technology.
-    if(!normalized||/criterio|no confirmad|no verificad|no especificad|no precisad|por confirmar|pendiente|no informad/.test(normalized)) return "Tecnología pendiente";
-    if(/iptv/.test(normalized)) return "IPTV";
-    if(/online|aplicaci[oó]n|streaming/.test(normalized)) return "TV online / app";
-    if(/coaxial|hfc/.test(normalized)) return "TV digital coaxial";
-    if(/fibra/.test(normalized)) return "TV digital por fibra";
-    if(/tdt/.test(normalized)) return "TV digital TDT";
-    return "Tecnología pendiente";
+    if(included==="no"||/^sin (?:tv|television)\b/.test(included)) return false;
+    return /^(?:si|opcional)\b/.test(included)||
+      [included,fold(plan.Tipo_Servicio),fold(plan.Tipo_TV)].some(value=>/\b(?:tv|television)\b/.test(value))||
+      explicitTVMedia(plan.Tipo_TV,plan.Tecnologia_TV).length>0;
+  }
+
+  function planTVMedia(plan,research){
+    if(!planHasTV(plan)) return [];
+    const planMedia=explicitTVMedia(plan.Tipo_TV,plan.Tecnologia_TV,plan.TV_Incluida);
+    if(planMedia.length) return planMedia;
+    const operatorMedia=explicitTVMedia(research?.["Tipo de televisión y medio de transmisión"]);
+    return operatorMedia.length?operatorMedia:["Coaxial"];
+  }
+
+  function tvTechnologyLabel(plan,research){
+    const media=planTVMedia(plan,research);
+    return media.length?media.join(" · "):normalizeTV(plan.TV_Incluida);
   }
 
   function planRowsHtml(plans,research){
@@ -179,7 +205,7 @@
     const field=(name)=>commercialValue(name,research?.[name]);
     const known=(value)=>value!=="Sin información";
     const explicitTv=field("TV ofrecida / incluida");
-    const includesTv=plans.some(r=>fold(normalizeTV(r.TV_Incluida))==="si");
+    const includesTv=plans.some(planHasTV);
     const excludesTv=plans.length&&plans.every(r=>fold(normalizeTV(r.TV_Incluida))==="no");
     const tv=/^(si|opcional|sin tv|no)(?:$|\s|:)/.test(fold(explicitTv))?explicitTv:includesTv?"Sí":excludesTv?"Sin TV en los planes relevados":"Por confirmar";
     const permanence=field("Cláusula de permanencia (sí / no)");
@@ -187,13 +213,13 @@
     const months=uniq(plans.map(r=>r.Permanencia_Meses).filter(v=>toNum(v)!=null));
     const install=field("Instalación / afiliación y costo");
     const reconnection=clean(research?.["Beneficios y TV"]).match(/\bReconexión(?: por mora)?:\s*([^\n]+)/i)?.[1]?.trim()||"Sin información";
-    const tvType=field("Tipo de televisión y medio de transmisión");
-    const fallbackType=uniq(plans.filter(r=>fold(normalizeTV(r.TV_Incluida))==="si").map(r=>tvTechnologyLabel(r,research))
-      .filter(v=>v!=="Tecnología pendiente"));
+    const operatorMedia=explicitTVMedia(research?.["Tipo de televisión y medio de transmisión"]);
+    const availableTv=includesTv||/^(?:si|opcional)\b/.test(fold(explicitTv));
+    const types=[...new Set([...operatorMedia,...plans.flatMap(plan=>planTVMedia(plan,research))])];
     const costs=uniq(plans.map(r=>r.Costo_Instalacion_COP).filter(v=>toNum(v)!=null));
     const values=[
       ["Televisión",tv],
-      ["Tipo de TV",known(tvType)?tvType:fallbackType.join(" · ")||(includesTv?"Por confirmar":"—")],
+      ["Tipo de TV",types.join(" · ")||(availableTv?"Coaxial":"—")],
       ["Instalación / afiliación",known(install)?install:costs.length?costs.map(v=>toNum(v)===0?"Sin costo":formatCOP(toNum(v))).join(" · "):"Por confirmar"],
       ["Reconexión",known(reconnection)?reconnection:"Por confirmar"],
       ["Permanencia",known(duration)?duration:known(permanence)?permanence:
