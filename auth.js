@@ -28,7 +28,7 @@
 
   const dashboardAppVersion = "20261221-visual";
   const executiveSummaryVersion = "20261221-visual";
-  const executiveSummaryObserverVersion = "20261221-visual";
+  const executiveSummaryObserverVersion = "20261221-contraste";
 
   const standalone = document.body.dataset.reportMode === 'standalone';
   if (!standalone) window.FibrazoExecutiveShell.init();

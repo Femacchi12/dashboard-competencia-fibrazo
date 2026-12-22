@@ -162,7 +162,7 @@
       const operators=new Set(entries.map(item=>rowOperator(item.row)).filter(Boolean)).size;
       const cheaper=counts(entries,index);
       if(!cheaper) return prefix+"FIBRAZO iguala o mejora todas las tarifas relevadas de "+label+" ("+formatNum(operators)+" operadores).";
-      return prefix+formatNum(cheaper)+" de "+formatNum(operators)+" operadores tienen algún plan de "+label+" más económico que la referencia FIBRAZO.";
+      return prefix+formatNum(cheaper)+" de "+formatNum(operators)+" operadores "+(cheaper===1?"tiene":"tienen")+" algún plan de "+label+" más económico que la referencia FIBRAZO.";
     };
     const sentences=[];
     if(prices.length)sentences.push(city+" registra "+formatNum(prices.length)+" tarifas comerciales de "+formatNum(pricedOperators.size)+" operadores en el alcance seleccionado.");
@@ -188,7 +188,9 @@
         sentences.push("La referencia de solo internet disponible en el Dash es "+formatCOP(toNum(fzInternet.Precio_COP))+". "+formatNum(cheaper.length)+" operadores tienen alguna tarifa registrada de internet por debajo de ese valor.");
       }
     }
-    if(territory.rows.length)sentences.push("Se registró presencia de competidores en "+formatNum(territory.competitionTrunks)+" de "+formatNum(territory.rows.length)+" troncales en el alcance.");
+    if(territory.rows.length)sentences.push(territory.competitionTrunks?
+      "Se registró presencia de competidores en "+formatNum(territory.competitionTrunks)+" de "+formatNum(territory.rows.length)+" troncales en el alcance.":
+      "Este corte no tiene observaciones de competidores vinculadas a las troncales del alcance.");
     return '<section class="executive-market-position"><h4>Cómo está FIBRAZO frente al mercado</h4><ul>'+sentences.map(sentence=>'<li>'+escapeHtml(sentence)+'</li>').join("")+'</ul></section>';
   }
 
