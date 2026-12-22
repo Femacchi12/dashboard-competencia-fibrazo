@@ -38,6 +38,8 @@ Las hojas de investigación web de hogar y móvil funcionan como staging; la inf
 
 ## Reglas vigentes
 
+- En el Dash, FTTH es la tecnología predeterminada cuando el registro de acceso fijo no especifica una tecnología inequívoca. HFC se muestra cuando el registro identifica HFC o DOCSIS. Se conservan los accesos inalámbricos identificados explícitamente. La regla se aplica al cargar planes, cobertura y operadores desde la Base General.
+
 - Corte general: selección única.
 - Comparador: uno o dos cortes.
 - Presencia 2026 heredada desde 2025 solo cuenta como competencia actual si el operador fue revalidado en 2026 para esa ciudad.

@@ -21,22 +21,15 @@
   }
 
   function normalizeTechnology(value){
-    const raw=clean(value);
-    const normalized=fold(raw);
-    if(!normalized) return "Sin validar";
+    const technology=fold(value);
+    const hasFtth=/\b(?:ftth|gpon|xgs-pon)\b/.test(technology);
+    const hasHfc=/\b(?:hfc|docsis)\b/.test(technology);
+    const hasWireless=/radio|radioenlace|antena|wireless|\bfwa\b|\bwisp\b|inalambr|satelit|\bleo\b|microonda/.test(technology);
+    const uncertain=/\b(?:sin validar|por validar|por confirmar|sin confirmar|no confirmado|no aplica)\b|\?|\b(?:no|sin)\s+(?:hfc|docsis)\b/.test(technology);
 
-    const hasFtth=/\bftth\b|\bgpon\b/.test(normalized);
-    const hasHfc=/\bhfc\b|\bdocsis\b/.test(normalized);
-    const hasWireless=/radio|radioenlace|antena|wireless|\bfwa\b|\bwisp\b|inalambr|satelit|\bleo\b|microonda/.test(normalized);
-    const hasGenericFiber=/fibra/.test(normalized);
-
-    // If the source names more than one incompatible access technology,
-    // the exact technology depends on location and must stay unvalidated.
-    if((hasFtth&&hasHfc)||(hasGenericFiber&&hasWireless)) return "Sin validar";
-    if(hasFtth) return "FTTH";
-    if(hasHfc) return "HFC";
-    if(hasWireless) return "Antena/Wireless";
-    return "Sin validar";
+    if(hasHfc&&!hasFtth&&!hasWireless&&!uncertain) return "HFC";
+    if(hasWireless&&!hasFtth&&!hasHfc&&!uncertain&&!technology.includes("fibra")) return "Antena/Wireless";
+    return "FTTH";
   }
 
   function parseCSV(text){
@@ -110,7 +103,7 @@
         const used=promo!=null&&promo>0?promo:(regular!=null&&regular>0?regular:null);
         return {
           ...r,
-          Tecnologia:periodValue(r.Periodo_Corte)==="2026-10"&&["bucaramanga","floridablanca","giron","piedecuesta"].includes(fold(r.Ciudad))?"FTTH":normalizeTechnology(r.Tecnologia),
+          Tecnologia:normalizeTechnology(r.Tecnologia),
           Fecha_Mes:formatYearMonth(r.Fecha_Relevamiento),
           Periodo_Corte:periodValue(r.Periodo_Corte),
           Periodo_Label:formatPeriod(r.Periodo_Corte),

@@ -50,7 +50,6 @@
       const operator=rowOperator(r);
       const city=clean(r.Ciudad);
       const marketId=FZ.filters?.marketIdentity?.(city)||city;
-      const technology=clean(r.Tecnologia)||"No informado";
       const period=clean(r.Periodo_Label)||"Sin corte";
       if(!operator||!city) return;
       const key=[period,operator,marketId].join("||");
@@ -98,7 +97,7 @@
         Ciudad:clean(first.Periodo_Corte)==="2026-10"&&uniq(plans.map(r=>r.Departamento)).includes("Santander")?"Bucaramanga":FZ.filters?.marketDisplayName?.(first.Ciudad)||clean(first.Ciudad),
         Municipios_Observados:clean(first.Periodo_Corte)==="2026-10"&&uniq(plans.map(r=>r.Departamento)).includes("Santander")?"Bucaramanga":municipalities.join(" · ")||clean(first.Ciudad)||"—",
         Departamento:uniq(plans.map(r=>r.Departamento)).join(" · ")||"—",
-        Tecnologia:uniq(plans.map(r=>r.Tecnologia)).filter(v=>v!=="Sin validar").join(" · ")||clean(first.Tecnologia)||"No informado",
+        Tecnologia:uniq(plans.map(r=>r.Tecnologia)).filter(v=>v!=="Sin validar").join(" · ")||"FTTH",
         Precio_Min_COP:prices.length?Math.min(...prices):null,
         Precio_Max_COP:prices.length?Math.max(...prices):null,
         Velocidad_Min_Mbps:speeds.length?Math.min(...speeds):null,
