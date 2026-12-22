@@ -76,13 +76,6 @@
     return list.map(esc).join("<br>");
   }
 
-  function notes(row){
-    const list=[["Condiciones",row.Promocion_Condiciones],["Fuente",row.Fuente],["Observaciones",row.Observaciones]]
-      .filter(([,v])=>clean(v));
-    if(!list.length) return "";
-    return '<details class="mobile-evidence"><summary>Fuente y condiciones</summary><dl>'+list.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl></details>';
-  }
-
   function section(name,rows,compare){
     if(!rows.length) return "";
     const isPre=name==="Prepago";
@@ -109,7 +102,7 @@
     const expanded=state.mobileView.expanded.has(name);
     const visible=expanded?entries:entries.slice(0,previewLimit);
     const body=visible.map(({row,m,number})=>{
-      const cells=[esc(row.Operador),features(row)+notes(row),esc(dataLabel(row,m.gb))];
+      const cells=[esc(row.Operador),features(row),esc(dataLabel(row,m.gb))];
       if(isPre)cells.push(m.days?formatNum(m.days)+(m.days===1?" día":" días"):"—",formatCOP(m.price),m.reloads??"—",
         m.reloads?esc(dataLabel(row,m.totalGB)):"—",formatCOP(m.monthly));
       else {
