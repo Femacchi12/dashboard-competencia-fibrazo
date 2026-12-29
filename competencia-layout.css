@@ -796,9 +796,9 @@ html body.competencia-dashboard #app .range-panel .chart-viewport {
   max-height: min(51vh, 400px); padding: 0;
 }
 .range-legend { display: flex; justify-content: center; gap: 12px; margin: 0 0 7px; }
-html body.competencia-dashboard #app .range-legend button {
+html body.competencia-dashboard #app :is(#operator-price-panel,#operator-speed-panel) .range-legend button[aria-pressed] {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 5px;
-  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important;
   color: var(--comp-muted) !important; cursor: pointer;
   font: 500 11px/1.35 Montserrat,system-ui,sans-serif;
 }
