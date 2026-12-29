@@ -36,7 +36,7 @@
   </style>
   <link rel="stylesheet" href="visual-neutral-final.css?v=20261205-vis021">
   <link rel="stylesheet" href="general-executive-20261214.css?v=1">
-  <link rel="stylesheet" href="competencia-layout.css?v=20261222-orden">
+  <link rel="stylesheet" href="competencia-layout.css?v=20261229-ejes">
 </head>
 <body class="executive-shell competencia-dashboard">
   <div id="auth-gate" class="auth-gate">
@@ -141,17 +141,16 @@
     </section>
 
     <section class="section market-section view-block" data-view="general">
-      <div class="section-title section-heading"><div><span>MERCADO</span><h2>Planes y precios</h2></div></div>
       <div class="charts-grid">
-        <article class="panel chart-panel wide"><div class="panel-head"><h3>Precio × velocidad</h3><span>Selecciona un punto para abrir la ficha</span></div><div class="chart-frame"><canvas id="scatter-chart"></canvas></div></article>
-        <article id="operator-price-panel" class="panel chart-panel"><div class="panel-head"><h3>Precio mínimo y máximo por competidor</h3><span>COP</span></div><div class="chart-viewport" role="region" aria-label="Rangos de precio por competidor" tabindex="0"><div class="chart-frame"><canvas id="operators-chart"></canvas></div></div></article>
-        <article id="operator-speed-panel" class="panel chart-panel"><div class="panel-head"><h3>Velocidad mínima y máxima por competidor</h3><span>Mbps</span></div><div class="chart-viewport" role="region" aria-label="Rangos de velocidad por competidor" tabindex="0"><div class="chart-frame"><canvas id="speeds-chart"></canvas></div></div></article>
+        <article class="panel chart-panel wide"><div class="panel-head"><h2 class="market-card-title"><svg class="market-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="17" r="2" fill="currentColor"/><circle cx="12" cy="11" r="2" fill="currentColor"/><circle cx="18" cy="5" r="2" fill="currentColor"/><circle cx="18" cy="16" r="2" fill="currentColor"/></svg>Mercado: planes y precios</h2><span>Selecciona un punto para abrir la ficha</span></div><div class="chart-frame"><canvas id="scatter-chart"></canvas></div></article>
+        <article id="operator-price-panel" class="panel chart-panel range-panel"><div class="panel-head"><h3 class="market-card-title"><svg class="market-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4h-8L3 13l8 8 9-9V4Z"/><circle cx="16" cy="8" r="1" fill="currentColor"/></svg>Precio mínimo y máximo por competidor</h3></div><div class="range-legend" aria-label="Series del gráfico"><button type="button" data-range-series="0" aria-pressed="true"><i></i>Mínimo</button><button type="button" data-range-series="1" aria-pressed="true"><i></i>Máximo</button></div><div class="chart-viewport" role="region" aria-label="Rangos de precio por competidor" tabindex="0"><div class="chart-frame"><canvas id="operators-chart"></canvas></div></div><div class="range-fixed-axis" role="img" aria-label="Escala horizontal"></div></article>
+        <article id="operator-speed-panel" class="panel chart-panel range-panel"><div class="panel-head"><h3 class="market-card-title"><svg class="market-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19a10 10 0 1 1 16 0M12 13l4-5M12 3v2M5 7l2 2M3 13h2M19 13h2"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/></svg>Velocidad mínima y máxima por competidor</h3><span>Mbps</span></div><div class="range-legend" aria-label="Series del gráfico"><button type="button" data-range-series="0" aria-pressed="true"><i></i>Mínimo</button><button type="button" data-range-series="1" aria-pressed="true"><i></i>Máximo</button></div><div class="chart-viewport" role="region" aria-label="Rangos de velocidad por competidor" tabindex="0"><div class="chart-frame"><canvas id="speeds-chart"></canvas></div></div><div class="range-fixed-axis" role="img" aria-label="Escala horizontal"></div></article>
       </div>
       <div id="chart-operator-detail-slot" class="operator-detail-slot"></div>
     </section>
 
     <article id="incumbent-reference" class="panel view-block hidden" data-view="general">
-      <div class="benchmark-title"><h3>Referencia de incumbentes</h3><p>Precios de partida de Claro y Tigo/Movistar, publicados en conjunto para Barranquilla, Cartagena, Sincelejo y Montería.</p></div>
+      <div class="benchmark-title competition-base-heading"><h2>Base competencia incumbentes</h2><p>Precios de partida de Claro y Tigo/Movistar, publicados en conjunto para Barranquilla, Cartagena, Sincelejo y Montería.</p></div>
       <div id="incumbent-reference-body"></div>
     </article>
 
@@ -308,7 +307,7 @@
 
     <section class="section panel records view-block" data-view="general">
       <div class="section-title records-head">
-        <div><span>BASE DETALLADA</span><h2>Competencia consolidada</h2></div>
+        <div class="competition-base-heading"><h2>Base competencia ISPs</h2><p>Planes de operadores relevados por ciudad y corte. No incluye las referencias conjuntas de incumbentes.</p></div>
         <input id="table-search" class="search-input" type="search" placeholder="Buscar operador, ciudad, tecnología o servicio…" autocomplete="off" />
       </div>
 
@@ -347,7 +346,7 @@
   <script src="js/data.js?v=20261222-ftth"></script>
   <script src="js/temporary-trunk-visibility.js?v=20260916-01"></script>
   <script src="js/filters.js?v=20261221-mercados2"></script>
-  <script src="js/charts.js?v=20261222-mbps"></script>
+  <script src="js/charts.js?v=20261229-ejes"></script>
   <script src="js/territory.js?v=20261222-orden"></script>
   <script src="js/report-comparison.js?v=20261222-orden"></script>
   <script src="js/comparison.js?v=20261222-orden"></script>
