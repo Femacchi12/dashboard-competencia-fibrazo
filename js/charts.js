@@ -66,7 +66,72 @@
 
   function setAdaptiveChartHeight(canvasId,itemCount){
     const frame=$(canvasId)?.closest(".chart-frame");
-    if(frame) frame.style.height=Math.max(250,96+itemCount*32)+"px";
+    if(frame) frame.style.height=Math.max(250,16+itemCount*32)+"px";
+  }
+
+
+  // The scale is rendered outside the scrolling viewport from the actual Chart.js
+  // scale coordinates (CSS pixels). No independent scale or duplicated data.
+  function fixedRangeAxisPlugin(formatTick){
+    return {
+      id:"fibrazoFixedRangeAxis",
+      afterLayout(chart){
+        const panel=chart.canvas.closest(".range-panel");
+        const footer=panel?.querySelector(".range-fixed-axis");
+        const scale=chart.scales.x;
+        if(!footer||!scale||!chart.width||scale.width<=0) return;
+        const ticks=scale.getTicks().map(t=>({value:t.value,x:scale.getPixelForValue(t.value)}))
+          .filter(t=>Number.isFinite(t.x));
+        footer.style.width=chart.width+"px";
+        footer.replaceChildren();
+        const line=document.createElement("div");
+        line.className="range-axis-line";
+        line.style.left=scale.left+"px";
+        line.style.width=scale.width+"px";
+        footer.appendChild(line);
+        // Keep all grid-line ticks, but avoid colliding labels on narrow screens.
+        let lastLabelX=-Infinity;
+        const minGap=Math.max(40,...ticks.map(t=>formatTick(t.value).length*6+8));
+        ticks.forEach((tick,i)=>{
+          const mark=document.createElement("i");
+          mark.className="range-axis-mark";
+          mark.style.left=tick.x+"px";
+          footer.appendChild(mark);
+          const isLast=i===ticks.length-1;
+          if(!isLast&&i>0&&(tick.x-lastLabelX<minGap||ticks[ticks.length-1].x-tick.x<minGap)) return;
+          const label=document.createElement("span");
+          label.className="range-axis-label";
+          const value=formatTick(tick.value);
+          label.textContent=value;
+          const halfWidth=value.length*3+3;
+          label.style.left=Math.max(halfWidth,Math.min(chart.width-halfWidth,tick.x))+"px";
+          footer.appendChild(label);
+          lastLabelX=tick.x;
+        });
+        footer.setAttribute("aria-label","Escala horizontal: "+ticks.map(t=>formatTick(t.value)).join(", "));
+      },
+      afterUpdate(chart){
+        chart.canvas.closest(".range-panel")?.querySelectorAll("[data-range-series]").forEach(button=>{
+          const visible=chart.isDatasetVisible(Number(button.dataset.rangeSeries));
+          button.setAttribute("aria-pressed",String(visible));
+        });
+      }
+    };
+  }
+
+  function bindFixedRangeLegend(chart){
+    chart.canvas.closest(".range-panel")?.querySelectorAll("[data-range-series]").forEach(button=>{
+      button.onclick=()=>{
+        const i=Number(button.dataset.rangeSeries);
+        chart.setDatasetVisibility(i,!chart.isDatasetVisible(i));
+        chart.update();
+      };
+    });
+  }
+
+  function rangeXAxis(base){
+    return {...base,beginAtZero:true,border:{display:false},grid:{...base.grid,drawTicks:false},
+      ticks:{display:false,maxTicksLimit:6}};
   }
 
   function scatterCandidates(points,raw){
@@ -247,7 +312,7 @@
       let opt=chartDefaults();
       state.charts.scatter=new Chart($("scatter-chart"),{
         type:"scatter",
-        data:{datasets:[{label:"Planes",data:points,pointRadius:4,pointHoverRadius:6,backgroundColor:"rgba(67,255,165,.72)"}]},
+        data:{datasets:[{label:"Planes",data:points,pointRadius:4,pointHoverRadius:6,backgroundColor:"#B6BFBC",pointHoverBackgroundColor:"#43FFA5"}]},
         options:{
           ...opt,
           interaction:{mode:"nearest",intersect:true},
@@ -263,7 +328,7 @@
             ...opt.plugins,
             tooltip:{enabled:false,external:externalScatterTooltip(points)}
           },
-          scales:{x:{...opt.scales.x,title:{display:true,text:"Mbps"}},y:{...opt.scales.y,title:{display:true,text:"COP"},ticks:{callback:v=>"$"+Math.round(v/1000)+"k"}}}
+          scales:{x:{...opt.scales.x,title:{display:true,text:"Velocidad (Mbps)"}},y:{...opt.scales.y,title:{display:true,text:"Precio mensual ($)"},ticks:{callback:v=>"$"+formatNum(v)}}}
         }
       });
     }
@@ -286,6 +351,7 @@
       let opt=chartDefaults();
       state.charts.operators=new Chart($("operators-chart"),{
         type:"bar",
+        plugins:[fixedRangeAxisPlugin(v=>"$"+formatNum(v))],
         data:{labels:operatorOrder,datasets:[
           {label:"Mínimo",data:priceRanges.map(x=>x[1].min),backgroundColor:"#727977",borderRadius:4},
           {label:"Máximo",data:priceRanges.map(x=>x[1].max),backgroundColor:"#B6BFBC",borderRadius:4}
@@ -294,11 +360,12 @@
           ...opt,indexAxis:"y",layout:{padding:{left:8,right:10}},
           onClick:(event,elements,chart)=>openBarOperator(operatorFromBarEvent(event,elements,chart)),
           onHover:barHoverCursor,
-          plugins:{...opt.plugins,legend:{position:"top"},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatCOP(c.raw)}}},
-          scales:{x:{...opt.scales.x,ticks:{callback:v=>"$"+Math.round(v/1000)+"k"}},y:{...opt.scales.y,ticks:{autoSkip:false,padding:8,font:{size:10}}}}
+          plugins:{...opt.plugins,legend:{display:false},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatCOP(c.raw)}}},
+          scales:{x:rangeXAxis(opt.scales.x),y:{...opt.scales.y,ticks:{autoSkip:false,padding:8,font:{size:10}}}}
         }
       });
       bindBarLabelInteraction(state.charts.operators);
+      bindFixedRangeLegend(state.charts.operators);
     }
 
     const speedRanges=operatorOrder.map(op=>[op,speedMap.get(op)||{min:null,max:null,count:0}]);
@@ -308,6 +375,7 @@
       let opt=chartDefaults();
       state.charts.speeds=new Chart($("speeds-chart"),{
         type:"bar",
+        plugins:[fixedRangeAxisPlugin(v=>formatNum(v))],
         data:{labels:operatorOrder,datasets:[
           {label:"Mínimo",data:speedRanges.map(x=>x[1].min),backgroundColor:"#727977",borderRadius:4},
           {label:"Máximo",data:speedRanges.map(x=>x[1].max),backgroundColor:"#B6BFBC",borderRadius:4}
@@ -316,11 +384,12 @@
           ...opt,indexAxis:"y",layout:{padding:{left:8,right:10}},
           onClick:(event,elements,chart)=>openBarOperator(operatorFromBarEvent(event,elements,chart)),
           onHover:barHoverCursor,
-          plugins:{...opt.plugins,legend:{position:"top"},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatNum(c.raw)+" Mbps"}}},
-          scales:{x:{...opt.scales.x,title:{display:true,text:"Mbps"}},y:{...opt.scales.y,ticks:{autoSkip:false,padding:8,font:{size:10}}}}
+          plugins:{...opt.plugins,legend:{display:false},tooltip:{...opt.plugins.tooltip,callbacks:{label:c=>c.dataset.label+": "+formatNum(c.raw)+" Mbps"}}},
+          scales:{x:rangeXAxis(opt.scales.x),y:{...opt.scales.y,ticks:{autoSkip:false,padding:8,font:{size:10}}}}
         }
       });
       bindBarLabelInteraction(state.charts.speeds);
+      bindFixedRangeLegend(state.charts.speeds);
     }
   }
 
