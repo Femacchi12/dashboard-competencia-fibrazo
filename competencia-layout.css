@@ -1,8 +1,8 @@
 /* Competition surfaces and layout. Overrides older shared dashboard rules on this page only. */
-html:has(> body.competencia-dashboard) { background: #080808 !important; }
+html:has(> body.competencia-dashboard) { background: #000000 !important; }
 
 html body.competencia-dashboard:has(> #app) {
-  --comp-canvas: #080808;
+  --comp-canvas: #000000;
   --comp-panel: #141414;
   --comp-inset: #101110;
   --comp-raised: #292B2A;
@@ -326,7 +326,7 @@ html body.competencia-dashboard #app :is(.mobile-table, .operator-detail-table) 
 
 /* Approved Competencia presentation: identification, controls and tables. */
 html body.competencia-dashboard {
-  --bg: #080808;
+  --bg: #000000;
   --text: #F7F8F7;
   --muted: #B9C0BC;
   --border: #333634;
@@ -774,4 +774,56 @@ th[aria-sort] .table-sort-button { font-weight: 750; }
   }
   .mobile-compact-sort button { width: auto; }
   .mobile-compact-sort button:disabled { opacity: .5; cursor: default; }
+}
+
+/* 2026-12-29 · Vista general aprobada: negro puro, cabeceras menta y eje fijo. */
+html body.competencia-dashboard #app .market-section .market-card-title {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  min-width: 0; color: var(--comp-green) !important;
+  font-size: clamp(15px,1.5vw,19px) !important; font-weight: 750; line-height: 1.3;
+}
+html body.competencia-dashboard #app .market-section .wide .market-card-title {
+  font-size: clamp(20px,2vw,25px) !important;
+}
+.market-title-icon { flex: 0 0 auto; width: 1.3em; height: 1.3em; }
+html body.competencia-dashboard #app .market-section .panel-head { flex-wrap: wrap; }
+html body.competencia-dashboard #app .market-section .chart-panel,
+html body.competencia-dashboard #app :is(#incumbent-reference,.records) {
+  background: #141414 !important; border: 1px solid #2d2d2d !important;
+}
+html body.competencia-dashboard #app .range-panel .chart-viewport {
+  overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable;
+  max-height: min(51vh, 400px); padding: 0;
+}
+.range-legend { display: flex; justify-content: center; gap: 12px; margin: 0 0 7px; }
+html body.competencia-dashboard #app .range-legend button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 5px;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  color: var(--comp-muted) !important; cursor: pointer;
+  font: 500 11px/1.35 Montserrat,system-ui,sans-serif;
+}
+.range-legend button i { width: 26px; height: 9px; background: #727977; }
+.range-legend button + button i { background: #B6BFBC; }
+.range-legend button[aria-pressed="false"] { text-decoration: line-through; opacity: .5; }
+.range-legend button:focus-visible { outline: 2px solid var(--comp-green); outline-offset: 2px; }
+.range-fixed-axis {
+  position: relative; height: 30px; max-width: 100%; flex: none;
+  color: var(--comp-text); font: 500 10px/1.3 Montserrat,system-ui,sans-serif;
+}
+.range-axis-line, .range-axis-mark { position: absolute; top: 0; background: #929793; }
+.range-axis-line { height: 1px; }
+.range-axis-mark { width: 1px; height: 5px; }
+.range-axis-label { position: absolute; top: 8px; transform: translateX(-50%); white-space: nowrap; }
+html body.competencia-dashboard #app :is(#incumbent-reference,.records) .competition-base-heading h2 {
+  color: var(--comp-green) !important; font-size: clamp(20px,2vw,25px) !important;
+  font-weight: 750; line-height: 1.25; margin: 0 0 6px !important;
+}
+html body.competencia-dashboard #app :is(#incumbent-reference,.records) .competition-base-heading p {
+  color: var(--comp-muted) !important; font-size: 13px; line-height: 1.5; margin: 0;
+}
+html body.competencia-dashboard #app #incumbent-reference .competition-base-heading { margin-bottom: 12px; }
+html body.competencia-dashboard #app .records-head { background: transparent !important; gap: 16px; }
+html body.competencia-dashboard #app .records-head .competition-base-heading { min-width: 0; }
+@media(max-width:850px) {
+  html body.competencia-dashboard #app .range-panel .chart-viewport { max-height: 365px; }
 }
