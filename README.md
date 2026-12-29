@@ -71,7 +71,8 @@ Las hojas de investigación web de hogar y móvil funcionan como staging; la inf
 
 - La ficha del operador, la referencia conjunta de incumbentes y **Vs. FIBRAZO** comparten la comparación fija del corte de diciembre. En solo internet se usa la velocidad FIBRAZO más cercana entre 400 Mbps a $59.000 y 600 Mbps a $69.000. Internet con TV se compara con 400 Mbps y las referencias de TV Básica Digital (add-on) a $64.000 y TV Básica con 1 Box a $72.000. Son tarifas de 30 días del informe. Cada porcentaje toma como base el precio o la velocidad del operador. Las tarifas de partida y las promociones mantienen su identificación.
 - **Ver resumen** calcula una lectura comercial al seleccionar una ciudad. Cuenta operadores con al menos un plan más barato por modalidad y cruces de velocidad a partir de las filas filtradas. Las comparaciones conjuntas de incumbentes quedan en su propio panel. El resumen territorial conserva sus indicadores y su detalle por troncal.
-- Los gráficos de rangos tienen su propia zona desplazable y las fichas de la base detallada se muestran debajo de la tabla. Las superficies, los controles y los estados del Dash se definen en `competencia-layout.css`.
+- Los gráficos de rangos desplazan únicamente las filas de operadores; la leyenda y el eje horizontal permanecen fuera del área desplazable. Las marcas del eje se derivan de las escalas reales de Chart.js y se recalculan al filtrar, redimensionar o alternar las series. Las fichas de la base detallada se muestran debajo de la tabla. Las superficies, los controles y los estados del Dash se definen en `competencia-layout.css`.
+- Vista general: fondo negro `#000000`, tarjetas `#141414`, títulos de mercado/rangos y las bases de competencia en verde FIBRAZO `#43FFA5`. «Base competencia incumbentes» identifica las referencias conjuntas; «Base competencia ISPs» conserva la tabla detallada y sus filtros, incluyendo registros históricos individuales si corresponden. No se modifican fuentes ni reglas de cálculo.
 
 ## Actualización
 
@@ -120,3 +121,7 @@ https://femacchi12.github.io/dashboard-competencia-fibrazo/
 - Respaldos reversibles (ocultos): `BK_20261106_NVA_VVC_PLANES` y `BK_20261106_NVA_VVC_OPS`. Otras ciudades y registros georreferenciados de `03_PRESENCIA` preservados.
 - Los vínculos `IMPORTRANGE` de `33`–`36` requieren autorización de Google. Las tablas activas `01`/`02` y la fotografía `30` **no sincronizan automáticamente** cambios futuros hasta implementar y verificar un refresco. Próxima revisión comercial de las bases: mayo/2027.
 - Revisión: conteos y claves reconciliadas, sintaxis de `core.js`, `data.js`, `filters.js` y `operator-details.js` validada. **La publicación en Pages no sustituye una prueba E2E autenticada**.
+
+
+## Registro de cambios · 2026-12-29
+- Vista general: ejes horizontales y leyendas fijas para precio y velocidad, iconos en cada gráfico, cabeceras y notas de ambas bases homologadas. Negro puro en el lienzo y tarjetas neutras conforme al mockup aprobado. Sin modificaciones de datos, accesos, filtros ni cálculos.
